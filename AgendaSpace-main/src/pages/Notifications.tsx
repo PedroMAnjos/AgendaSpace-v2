@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getNotifications, markAsRead, markAllAsRead, Notification } from '@/lib/notifications.api';
 import { CheckCircle2, Check, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 
 export default function NotificationsPage() {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language.startsWith('en') ? enUS : i18n.language.startsWith('es') ? es : ptBR;
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -67,21 +70,21 @@ export default function NotificationsPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
           <Bell className="h-6 w-6" />
-          Notificações
+          {t('notifications.title')}
         </h1>
         {unreadCount > 0 && (
           <Button onClick={handleMarkAllAsRead} variant="outline" size="sm">
             <CheckCircle2 className="h-4 w-4 mr-2" />
-            Ler todas
+            {t('notifications.markAllRead')}
           </Button>
         )}
       </div>
 
       {loading ? (
-        <div className="text-center py-10 text-muted-foreground">Carregando...</div>
+        <div className="text-center py-10 text-muted-foreground">{t('common.loading')}</div>
       ) : safeNotifications.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground bg-muted/30 rounded-lg border border-dashed border-border">
-          Nenhuma notificação encontrada.
+          {t('notifications.empty')}
         </div>
       ) : (
         <div className="space-y-4">
@@ -105,7 +108,7 @@ export default function NotificationsPage() {
                     {n.message}
                   </p>
                   <p className="text-xs text-muted-foreground/80 mt-2">
-                    {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: ptBR })}
+                    {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: dateLocale })}
                   </p>
                 </div>
                 {!n.readAt && (
@@ -114,7 +117,7 @@ export default function NotificationsPage() {
                     size="icon"
                     onClick={(e) => handleMarkAsRead(n.id, e)}
                     className="shrink-0 text-muted-foreground hover:text-primary"
-                    title="Marcar como lida"
+                    title={t('notifications.markRead')}
                   >
                     <Check className="h-5 w-5" />
                   </Button>

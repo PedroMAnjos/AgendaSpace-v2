@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PostCard } from '@/components/feed/PostCard';
 import { NewPostInput } from '@/components/feed/NewPostInput';
@@ -19,6 +20,7 @@ import { Camera } from 'lucide-react';
 export default function FeedPage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [spaces, setSpaces] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -259,17 +261,17 @@ export default function FeedPage() {
     <AppLayout maxWidth="2xl">
       {/* Page header */}
       <div className="mb-6">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Feed</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t('feed.title', 'Feed')}</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Fotos e experiências dos espaços da comunidade.
+          {t('feed.subtitle', 'Fotos e experiências dos espaços da comunidade.')}
         </p>
       </div>
 
       {user?.role === 'ADMIN' ? (
         <Tabs defaultValue="posts" className="w-full">
           <TabsList className="mb-6">
-            <TabsTrigger value="posts">Publicações</TabsTrigger>
-            <TabsTrigger value="reports">Denúncias</TabsTrigger>
+            <TabsTrigger value="posts">{t('feed.postsTab', 'Publicações')}</TabsTrigger>
+            <TabsTrigger value="reports">{t('feed.reportsTab', 'Denúncias')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value="posts">
@@ -282,7 +284,7 @@ export default function FeedPage() {
             <div className="relative mb-8">
               <div className="divider" />
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground/50">
-                Publicações recentes
+                {t('feed.recentPosts', 'Publicações recentes')}
               </span>
             </div>
 
@@ -294,9 +296,9 @@ export default function FeedPage() {
                 <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
                   <Camera className="h-6 w-6 text-muted-foreground/60" strokeWidth={1.5} />
                 </div>
-                <p className="text-sm font-medium text-foreground">Nenhuma publicação ainda</p>
+                <p className="text-sm font-medium text-foreground">{t('feed.noPosts', 'Nenhuma publicação ainda')}</p>
                 <p className="text-xs text-muted-foreground">
-                  Seja o primeiro a compartilhar um espaço incrível.
+                  {t('feed.noPostsSubtitle', 'Seja o primeiro a compartilhar um espaço incrível.')}
                 </p>
               </div>
             ) : (
@@ -337,7 +339,7 @@ export default function FeedPage() {
           <div className="relative mb-8">
             <div className="divider" />
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground/50">
-              Publicações recentes
+              {t('feed.recentPosts', 'Publicações recentes')}
             </span>
           </div>
 
@@ -349,9 +351,9 @@ export default function FeedPage() {
               <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
                 <Camera className="h-6 w-6 text-muted-foreground/60" strokeWidth={1.5} />
               </div>
-              <p className="text-sm font-medium text-foreground">Nenhuma publicação ainda</p>
+              <p className="text-sm font-medium text-foreground">{t('feed.noPosts', 'Nenhuma publicação ainda')}</p>
               <p className="text-xs text-muted-foreground">
-                Seja o primeiro a compartilhar um espaço incrível.
+                {t('feed.noPostsSubtitle', 'Seja o primeiro a compartilhar um espaço incrível.')}
               </p>
             </div>
           ) : (

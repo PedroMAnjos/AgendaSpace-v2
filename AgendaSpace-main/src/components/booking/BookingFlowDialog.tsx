@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { BookingForm, BookingSpace } from './BookingForm';
 import { PaymentForm } from './PaymentDialog';
@@ -14,6 +15,7 @@ interface BookingFlowDialogProps {
 }
 
 export function BookingFlowDialog({ space, open, onOpenChange, onCompleted }: BookingFlowDialogProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<'FORM' | 'PAYMENT'>('FORM');
   const [booking, setBooking] = useState<Booking | null>(null);
   const { toast } = useToast();
@@ -29,8 +31,8 @@ export function BookingFlowDialog({ space, open, onOpenChange, onCompleted }: Bo
     if (!isOpen) {
       if (booking && step === 'PAYMENT') {
         toast({
-          title: 'Reserva salva como pendente',
-          description: 'Sua solicitação foi salva. Você pode realizar o pagamento mais tarde na aba "Minhas Reservas".'
+          title: t('bookings.savedAsPending'),
+          description: t('bookings.savedAsPendingDesc')
         });
         onCompleted();
       }
@@ -48,10 +50,10 @@ export function BookingFlowDialog({ space, open, onOpenChange, onCompleted }: Bo
             <DialogHeader>
               <DialogTitle className="text-xl flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-primary" />
-                Reservar {space.name}
+                {t('bookings.bookSpaceTitle', { name: space.name })}
               </DialogTitle>
               <DialogDescription>
-                Escolha a data e o período desejado para solicitar a sua reserva.
+                {t('bookings.bookSpaceDesc')}
               </DialogDescription>
             </DialogHeader>
             <BookingForm
@@ -79,8 +81,8 @@ export function BookingFlowDialog({ space, open, onOpenChange, onCompleted }: Bo
               onCancel={() => {
                 // Ao invés de fechar, avisa que ficou pendente
                 toast({
-                  title: 'Pagamento cancelado',
-                  description: 'Sua reserva está pendente. Acesse "Minhas Reservas" para pagar depois.'
+                  title: t('bookings.paymentCancelled'),
+                  description: t('bookings.paymentCancelledDesc')
                 });
                 onCompleted();
                 onOpenChange(false);

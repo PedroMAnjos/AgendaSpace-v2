@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { fetchPostComments, PaginatedComments } from '@/lib/feed.api';
 import { Loader2 } from 'lucide-react';
@@ -11,9 +13,9 @@ function initials(name: string) {
   return name.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase();
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, t: TFunction): string {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (diff < 60) return 'agora';
+  if (diff < 60) return t('feed.now');
   if (diff < 3600) return `${Math.floor(diff / 60)}m`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
   return `${Math.floor(diff / 86400)}d`;
@@ -29,6 +31,7 @@ interface CommentsDrawerProps {
 }
 
 export function CommentsDrawer({ postId, totalComments, isOpen, onClose, onDeleteComment, currentUser }: CommentsDrawerProps) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<PaginatedComments['items']>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -68,7 +71,7 @@ export function CommentsDrawer({ postId, totalComments, isOpen, onClose, onDelet
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md w-full max-h-[85vh] flex flex-col p-0">
         <DialogHeader className="p-4 pb-2 border-b">
-          <DialogTitle>Comentários ({totalComments || 0})</DialogTitle>
+          <DialogTitle>{t('feed.comments')} ({totalComments || 0})</DialogTitle>
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -84,7 +87,7 @@ export function CommentsDrawer({ postId, totalComments, isOpen, onClose, onDelet
                   <p className="text-sm mt-0.5">{comment.content}</p>
                 </div>
                 <div className="flex items-center gap-3 mt-1 ml-1">
-                  <p className="text-xs text-muted-foreground">{timeAgo(comment.createdAt)}</p>
+                  <p className="text-xs text-muted-foreground">{timeAgo(comment.createdAt, t)}</p>
                   {(currentUser?.role === 'ADMIN' || currentUser?.id === comment.author.id) && onDeleteComment && (
                     <button
                       onClick={() => {
@@ -93,7 +96,7 @@ export function CommentsDrawer({ postId, totalComments, isOpen, onClose, onDelet
                       }}
                       className="text-[10px] text-destructive/70 hover:text-destructive opacity-0 group-hover/comment:opacity-100 transition-opacity"
                     >
-                      Excluir
+                      {t('common.delete')}
                     </button>
                   )}
                 </div>
@@ -102,7 +105,7 @@ export function CommentsDrawer({ postId, totalComments, isOpen, onClose, onDelet
           ))}
 
           {!loading && items.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground py-4">Nenhum comentário ainda.</p>
+            <p className="text-center text-sm text-muted-foreground py-4">{t('feed.noComments')}</p>
           )}
 
           {loading && (
@@ -118,7 +121,7 @@ export function CommentsDrawer({ postId, totalComments, isOpen, onClose, onDelet
                 disabled={loading}
                 className="text-sm text-primary hover:underline"
               >
-                Carregar mais comentários
+                {t('feed.loadMoreComments')}
               </button>
             </div>
           )}

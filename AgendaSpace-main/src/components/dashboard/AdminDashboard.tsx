@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import { ptBR } from 'date-fns/locale';
 
 export function AdminDashboard() {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     totalSpaces: 0,
@@ -56,15 +58,17 @@ export function AdminDashboard() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Dashboard Administrativo</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+              {t('dashboard.adminDashboardTitle', 'Dashboard Administrativo')}
+            </h1>
             <p className="text-muted-foreground mt-1">
-              Visão geral da gestão de espaços e reservas
+              {t('dashboard.adminDashboardSubtitle', 'Visão geral da gestão de espaços e reservas')}
             </p>
           </div>
           <Link to="/admin/spaces">
             <Button className="btn-shimmer shadow-sm hover:shadow-md hover:shadow-primary/20">
               <Plus className="mr-2 h-4 w-4" />
-              Novo Espaço
+              {t('dashboard.newSpace', 'Novo Espaço')}
             </Button>
           </Link>
         </div>
@@ -89,45 +93,45 @@ export function AdminDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card className="spotlight-card border-border/80">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total de Espaços</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('dashboard.totalSpaces', 'Total de Espaços')}</CardTitle>
                 <Building2 className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stats.totalSpaces}</div>
-                <p className="text-xs text-muted-foreground">Cadastrados e ativos</p>
+                <p className="text-xs text-muted-foreground">{t('dashboard.totalSpacesDesc', 'Cadastrados e ativos')}</p>
               </CardContent>
             </Card>
 
             <Card className="spotlight-card border-border/80">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Reservas Hoje</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('dashboard.todayBookings', 'Reservas Hoje')}</CardTitle>
                 <Calendar className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stats.todayBookings}</div>
-                <p className="text-xs text-muted-foreground">Agendadas para hoje</p>
+                <p className="text-xs text-muted-foreground">{t('dashboard.todayDesc', 'Nos seus espaços')}</p>
               </CardContent>
             </Card>
 
             <Card className="spotlight-card border-border/80">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Receita Mensal (Simulada)</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('dashboard.monthlyRevenue', 'Receita Mensal (Simulada)')}</CardTitle>
                 <DollarSign className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">R$ {stats.monthlyRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                <p className="text-xs text-muted-foreground">Reservas pagas via PIX/Cartão</p>
+                <p className="text-xs text-muted-foreground">{t('dashboard.paidDesc', 'Pagas e não canceladas')}</p>
               </CardContent>
             </Card>
 
             <Card className="spotlight-card border-border/80">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Usuários Cadastrados</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('dashboard.activeUsers', 'Usuários Ativos')}</CardTitle>
                 <Users className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stats.activeUsers}</div>
-                <p className="text-xs text-muted-foreground">Total na plataforma</p>
+                <p className="text-xs text-muted-foreground">{t('dashboard.registeredOnPlatform', 'Cadastrados na plataforma')}</p>
               </CardContent>
             </Card>
           </div>
@@ -137,13 +141,13 @@ export function AdminDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="spotlight-card border-border/80">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Calendar className="mr-2 h-5 w-5 text-primary" />
-                Reservas Recentes
-              </CardTitle>
-              <CardDescription>
-                Últimas reservas realizadas na plataforma
-              </CardDescription>
+                <CardTitle className="flex items-center">
+                  <Calendar className="mr-2 h-5 w-5 text-primary" />
+                  {t('dashboard.recentBookings', 'Reservas Recentes')}
+                </CardTitle>
+                <CardDescription>
+                  {t('dashboard.recentBookingsDesc', 'Últimas reservas realizadas na plataforma')}
+                </CardDescription>
             </CardHeader>
             <CardContent>
               {loading ? (
@@ -180,7 +184,7 @@ export function AdminDashboard() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{spaceObj?.name || 'Espaço'}</p>
-                            <p className="text-sm text-muted-foreground truncate">{booking.user?.fullName || booking.profiles?.full_name || 'Usuário'}</p>
+                            <p className="text-sm text-muted-foreground truncate">{booking.user?.fullName || booking.profiles?.full_name || t('common.userDefault', 'Usuário')}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
@@ -191,9 +195,9 @@ export function AdminDashboard() {
                             variant={String(booking.status).toUpperCase() === 'CONFIRMED' ? 'default' : String(booking.status).toUpperCase() === 'PENDING' ? 'secondary' : 'outline'}
                             className="text-xs"
                           >
-                            {String(booking.status).toUpperCase() === 'CONFIRMED' ? 'Confirmado' : 
-                             String(booking.status).toUpperCase() === 'PENDING' ? 'Pendente' : 
-                             String(booking.status).toUpperCase() === 'COMPLETED' ? 'Realizado' : 'Cancelado'}
+                            {String(booking.status).toUpperCase() === 'CONFIRMED' ? t('booking.confirmed', 'Confirmado') : 
+                             String(booking.status).toUpperCase() === 'PENDING' ? t('booking.pending', 'Pendente') : 
+                             String(booking.status).toUpperCase() === 'COMPLETED' ? t('booking.completed', 'Realizado') : t('booking.cancelled', 'Cancelado')}
                           </Badge>
                         </div>
                       </div>
@@ -203,7 +207,7 @@ export function AdminDashboard() {
               ) : (
                 <div className="text-center py-6 text-muted-foreground">
                   <Calendar className="mx-auto h-8 w-8 mb-2" />
-                  <p>Nenhuma reserva recente</p>
+                  <p>{t('dashboard.noRecentBookings', 'Nenhuma reserva recente')}</p>
                 </div>
               )}
             </CardContent>
@@ -213,16 +217,16 @@ export function AdminDashboard() {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <TrendingUp className="mr-2 h-5 w-5 text-primary" />
-                Desempenho
+                {t('dashboard.performance', 'Desempenho')}
               </CardTitle>
               <CardDescription>
-                Estatísticas de ocupação e performance
+                {t('dashboard.performanceDesc', 'Estatísticas de ocupação e performance')}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Taxa de Ocupação</span>
+                  <span className="text-sm">{t('dashboard.occupancyRate', 'Taxa de Ocupação')}</span>
                   <span className="font-medium">78%</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
@@ -230,7 +234,7 @@ export function AdminDashboard() {
                 </div>
                 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Satisfação do Cliente</span>
+                  <span className="text-sm">{t('dashboard.customerSatisfaction', 'Satisfação do Cliente')}</span>
                   <span className="font-medium">4.8/5</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
@@ -238,7 +242,7 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Crescimento Mensal</span>
+                  <span className="text-sm">{t('dashboard.monthlyGrowth', 'Crescimento Mensal')}</span>
                   <span className="font-medium text-success">+15%</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
@@ -252,9 +256,9 @@ export function AdminDashboard() {
         {/* Quick Actions */}
         <Card className="spotlight-card border-border/80">
           <CardHeader>
-            <CardTitle>Ações Rápidas</CardTitle>
+            <CardTitle>{t('dashboard.quickActions', 'Ações Rápidas')}</CardTitle>
             <CardDescription>
-              Acesso rápido às principais funcionalidades
+              {t('dashboard.quickActionsDesc', 'Acesso rápido às principais funcionalidades')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -262,19 +266,19 @@ export function AdminDashboard() {
               <Link to="/admin/spaces">
                 <Button variant="outline" className="h-20 flex-col gap-2 w-full hover:-translate-y-1 hover:border-primary/50 transition-all duration-200">
                   <Building2 className="h-6 w-6 text-primary" />
-                  Gerenciar Espaços
+                  {t('dashboard.manageSpaces', 'Gerenciar Espaços')}
                 </Button>
               </Link>
               <Link to="/admin/bookings">
                 <Button variant="outline" className="h-20 flex-col gap-2 w-full hover:-translate-y-1 hover:border-primary/50 transition-all duration-200">
                   <Calendar className="h-6 w-6 text-primary" />
-                  Ver Agenda
+                  {t('dashboard.viewAgenda', 'Ver Agenda')}
                 </Button>
               </Link>
               <Link to="/admin/users">
                 <Button variant="outline" className="h-20 flex-col gap-2 w-full hover:-translate-y-1 hover:border-primary/50 transition-all duration-200">
                   <Users className="h-6 w-6 text-primary" />
-                  Gerenciar Usuários
+                  {t('dashboard.manageUsers', 'Gerenciar Usuários')}
                 </Button>
               </Link>
             </div>

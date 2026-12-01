@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import { SpaceImage } from '@/components/spaces/SpaceImage';
 export function UserDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [selectedBookingSeed, setSelectedBookingSeed] = useState<Booking | null>(null);
@@ -113,17 +115,17 @@ export function UserDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2">
-              <span>Olá, {user?.fullName?.split(' ')[0] || 'Usuário'}!</span>
+              <span>{t('dashboard.welcome', { name: user?.fullName?.split(' ')[0] || t('dashboard.userDefault', 'Usuário') })}</span>
               <Sparkles className="h-6 w-6 text-amber-500 shrink-0" />
             </h1>
             <p className="text-muted-foreground mt-1">
-              Encontre e reserve o espaço perfeito para suas necessidades
+              {t('dashboard.subtitle', 'Encontre e reserve o espaço perfeito para suas necessidades')}
             </p>
           </div>
           <Link to="/spaces">
             <Button className="btn-shimmer shadow-sm hover:shadow-md hover:shadow-primary/20">
               <Search className="mr-2 h-4 w-4" />
-              Buscar Espaços
+              {t('dashboard.searchSpaces', 'Buscar Espaços')}
             </Button>
           </Link>
         </div>
@@ -133,40 +135,40 @@ export function UserDashboard() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold flex items-center gap-2">
               <User className="h-5 w-5 text-primary" />
-              Painel do Usuário
+              {t('dashboard.userPanel', 'Painel do Usuário')}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="spotlight-card border-border/80">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Próximas Reservas</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('dashboard.upcomingBookings', 'Próximas Reservas')}</CardTitle>
               <Calendar className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.upcomingBookings}</div>
-              <p className="text-xs text-muted-foreground">Confirmadas</p>
+              <p className="text-xs text-muted-foreground">{t('dashboard.confirmedDesc', 'Confirmadas')}</p>
             </CardContent>
           </Card>
 
           <Card className="spotlight-card border-border/80">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Espaços Disponíveis</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('dashboard.availableSpaces', 'Espaços Disponíveis')}</CardTitle>
               <MapPin className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.availableSpaces}</div>
-              <p className="text-xs text-muted-foreground">Disponíveis para reserva</p>
+              <p className="text-xs text-muted-foreground">{t('dashboard.availableDesc', 'Disponíveis para reserva')}</p>
             </CardContent>
           </Card>
 
           <Card className="spotlight-card border-border/80">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Tempo Total</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('dashboard.totalHours', 'Tempo Total')}</CardTitle>
               <Clock className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.totalHours}h</div>
-              <p className="text-xs text-muted-foreground">Próximas reservas</p>
+              <p className="text-xs text-muted-foreground">{t('dashboard.upcomingDesc', 'Próximas reservas')}</p>
             </CardContent>
           </Card>
         </div>
@@ -178,40 +180,40 @@ export function UserDashboard() {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-primary" />
-                Painel do Anfitrião
+                {t('dashboard.hostPanel', 'Painel do Anfitrião')}
               </h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Card className="bg-primary/5 border-primary/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Meus Espaços</CardTitle>
+                  <CardTitle className="text-sm font-medium">{t('dashboard.mySpaces', 'Meus Espaços')}</CardTitle>
                   <Building2 className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{hostStats.totalSpaces}</div>
-                  <p className="text-xs text-muted-foreground">Cadastrados</p>
+                  <p className="text-xs text-muted-foreground">{t('dashboard.spacesCountDesc', 'Cadastrados')}</p>
                 </CardContent>
               </Card>
 
               <Card className="bg-primary/5 border-primary/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Reservas Hoje</CardTitle>
+                  <CardTitle className="text-sm font-medium">{t('dashboard.todayBookings', 'Reservas Hoje')}</CardTitle>
                   <Calendar className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{hostStats.todayBookings}</div>
-                  <p className="text-xs text-muted-foreground">Nos seus espaços</p>
+                  <p className="text-xs text-muted-foreground">{t('dashboard.todayDesc', 'Nos seus espaços')}</p>
                 </CardContent>
               </Card>
 
               <Card className="bg-primary/5 border-primary/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Receita Mensal (Simulada)</CardTitle>
+                  <CardTitle className="text-sm font-medium">{t('dashboard.monthlyRevenue', 'Receita Mensal (Simulada)')}</CardTitle>
                   <TrendingUp className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">R$ {Number(hostStats.monthlyRevenue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                  <p className="text-xs text-muted-foreground">Pagas e não canceladas</p>
+                  <p className="text-xs text-muted-foreground">{t('dashboard.paidDesc', 'Pagas e não canceladas')}</p>
                 </CardContent>
               </Card>
             </div>
@@ -223,17 +225,17 @@ export function UserDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center">
               <Calendar className="mr-2 h-5 w-5 text-primary" />
-              Minhas Próximas Reservas
+              {t('dashboard.recentBookingsTitle', 'Minhas Próximas Reservas')}
             </CardTitle>
             <CardDescription>
-              Suas reservas confirmadas e pendentes
+              {t('dashboard.recentBookingsSubtitle', 'Suas reservas confirmadas e pendentes')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                <p className="text-muted-foreground">Carregando reservas...</p>
+                <p className="text-muted-foreground">{t('dashboard.loadingBookings', 'Carregando reservas...')}</p>
               </div>
             ) : bookings.length > 0 ? (
               <div className="space-y-4">
@@ -264,7 +266,7 @@ export function UserDashboard() {
                           </p>
                           <div className="flex items-center gap-2 mt-2 flex-wrap">
                             <span className="text-xs bg-muted px-2 py-1 rounded">
-                              {spaceObj?.capacity} pessoas
+                              {t('common.capacity', '{capacity} pessoas', { capacity: spaceObj?.capacity })}
                             </span>
                             {resources.slice(0, 2).map((resource: string) => (
                               <span key={resource} className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
@@ -284,9 +286,9 @@ export function UserDashboard() {
                         <Badge 
                           variant={String(booking.status).toUpperCase() === 'CONFIRMED' ? 'default' : String(booking.status).toUpperCase() === 'PENDING' ? 'secondary' : 'outline'}
                         >
-                          {String(booking.status).toUpperCase() === 'CONFIRMED' ? 'Confirmado' : 
-                           String(booking.status).toUpperCase() === 'PENDING' ? 'Pendente' : 
-                           String(booking.status).toUpperCase() === 'COMPLETED' ? 'Realizado' : 'Cancelado'}
+                          {String(booking.status).toUpperCase() === 'CONFIRMED' ? t('booking.confirmed', 'Confirmado') : 
+                           String(booking.status).toUpperCase() === 'PENDING' ? t('booking.pending', 'Pendente') : 
+                           String(booking.status).toUpperCase() === 'COMPLETED' ? t('booking.completed', 'Realizado') : t('booking.cancelled', 'Cancelado')}
                         </Badge>
                         <Button
                           variant="outline"
@@ -298,7 +300,7 @@ export function UserDashboard() {
                           }}
                         >
                           <Eye className="mr-1 h-3 w-3" />
-                          Detalhes
+                          {t('common.details', 'Detalhes')}
                         </Button>
                       </div>
                     </div>
@@ -308,16 +310,16 @@ export function UserDashboard() {
             ) : (
               <div className="text-center py-8">
                 <Calendar className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-lg font-medium mb-2">Nenhuma reserva encontrada</h3>
-                <p className="text-muted-foreground mb-4">
-                  Você ainda não tem reservas. Que tal explorar nossos espaços?
-                </p>
-                <Link to="/spaces">
-                  <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Fazer Primeira Reserva
-                  </Button>
-                </Link>
+                <h3 className="text-lg font-medium mb-2">{t('dashboard.noBookings', 'Nenhuma reserva encontrada')}</h3>
+                  <p className="text-muted-foreground mb-4">
+                    {t('dashboard.noBookingsSubtitle', 'Você ainda não tem reservas. Que tal explorar nossos espaços?')}
+                  </p>
+                  <Link to="/spaces">
+                    <Button>
+                      <Plus className="mr-2 h-4 w-4" />
+                      {t('dashboard.makeFirstBooking', 'Fazer Primeira Reserva')}
+                    </Button>
+                  </Link>
               </div>
             )}
           </CardContent>
@@ -325,14 +327,14 @@ export function UserDashboard() {
 
         {/* Popular Spaces */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <MapPin className="mr-2 h-5 w-5 text-primary" />
-              Espaços Populares
-            </CardTitle>
-            <CardDescription>
-              Os espaços mais reservados pelos usuários
-            </CardDescription>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <MapPin className="mr-2 h-5 w-5 text-primary" />
+                  {t('dashboard.popularSpaces', 'Espaços Populares')}
+                </CardTitle>
+                <CardDescription>
+                  {t('dashboard.popularSpacesDesc', 'Os espaços mais reservados pelos usuários')}
+                </CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (

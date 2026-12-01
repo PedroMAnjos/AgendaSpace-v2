@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,7 @@ export interface SpaceCardProps {
 }
 
 export function SpaceCard({ space, onDetails, onBook }: SpaceCardProps) {
+  const { t } = useTranslation();
   const img = getSpaceImg(space);
   const price = getSpacePrice(space);
   const resources = getSpaceResources(space);
@@ -82,11 +84,11 @@ export function SpaceCard({ space, onDetails, onBook }: SpaceCardProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 <Users className="h-4 w-4" />
-                <span>{space.capacity} pessoas</span>
+                <span>{space.capacity} {t('common.people', 'pessoas')}</span>
               </div>
               <div className="flex items-center gap-1 text-lg font-bold">
                 <DollarSign className="h-4 w-4" />
-                <span>R$ {price}/h</span>
+                <span>R$ {price}{t('common.perHour', '/h')}</span>
               </div>
             </div>
 
@@ -109,14 +111,14 @@ export function SpaceCard({ space, onDetails, onBook }: SpaceCardProps) {
                 className="flex-1 hover:-translate-y-0.5"
                 onClick={stopAndDetails}
               >
-                Ver Detalhes
+                {t('common.details', 'Ver Detalhes')}
               </Button>
               <Button
                 size="sm"
                 className="flex-1 btn-shimmer shadow-sm hover:shadow-md hover:shadow-primary/20"
                 onClick={stopAndBook}
               >
-                Reservar
+                {t('common.book', 'Reservar')}
               </Button>
             </div>
           </div>

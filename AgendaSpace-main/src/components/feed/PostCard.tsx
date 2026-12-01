@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Heart, MessageCircle, MoreHorizontal, Send } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
@@ -24,9 +26,9 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, t: TFunction): string {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (diff < 60)     return 'agora';
+  if (diff < 60)     return t('feed.now');
   if (diff < 3600)   return `${Math.floor(diff / 60)}m`;
   if (diff < 86400)  return `${Math.floor(diff / 3600)}h`;
   return `${Math.floor(diff / 86400)}d`;
@@ -59,6 +61,7 @@ function LikeButton({
   count: number;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   const [animating, setAnimating] = useState(false);
 
   const handleClick = () => {
@@ -75,7 +78,7 @@ function LikeButton({
         'group flex items-center gap-1.5 transition-colors duration-150',
         liked ? 'text-red-500' : 'text-muted-foreground hover:text-foreground'
       )}
-      aria-label={liked ? 'Descurtir' : 'Curtir'}
+      aria-label={liked ? t('feed.unlike') : t('feed.like')}
     >
       <Heart
         className={cn(
@@ -96,6 +99,7 @@ function LikeButton({
 // ─── Single comment row ────────────────────────────────────────────────────
 
 function CommentRow({ comment, canDelete, onDelete }: { comment: FeedComment; canDelete?: boolean; onDelete?: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="flex gap-2.5 group/comment">
       <MicroAvatar author={comment.author} size={20} />
@@ -109,12 +113,12 @@ function CommentRow({ comment, canDelete, onDelete }: { comment: FeedComment; ca
       </div>
       <div className="flex gap-1.5 items-start pt-0.5">
         {canDelete && onDelete && (
-          <button onClick={onDelete} className="opacity-70 sm:opacity-0 sm:group-hover/comment:opacity-100 transition-opacity text-destructive hover:text-destructive/80 p-0.5" aria-label="Excluir">
+          <button onClick={onDelete} className="opacity-70 sm:opacity-0 sm:group-hover/comment:opacity-100 transition-opacity text-destructive hover:text-destructive/80 p-0.5" aria-label={t('common.delete')}>
             <Trash2 className="h-3 w-3" strokeWidth={1.5} />
           </button>
         )}
         <span className="shrink-0 text-[11px] text-muted-foreground/50">
-          {timeAgo(comment.createdAt)}
+          {timeAgo(comment.createdAt, t)}
         </span>
       </div>
     </div>
@@ -128,6 +132,7 @@ function CommentInput({
 }: {
   onSubmit: (content: string) => void;
 }) {
+  const { t } = useTranslation();
   const [value, setValue] = useState('');
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -144,7 +149,7 @@ function CommentInput({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Adicione um comentário…"
+        placeholder={t('feed.addComment')}
         className={cn(
           'flex-1 bg-transparent text-xs text-foreground',
           'placeholder:text-muted-foreground/40',
@@ -178,6 +183,7 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, onLike, onComment, onDelete, onDeleteComment, onHide, onReport, onViewAllComments, currentUser }: PostCardProps) {
+  const { t } = useTranslation();
   const [showCommentInput, setShowCommentInput] = useState(false);
 
   const commentsToShow = post.recentComments.slice(0, 3);
@@ -199,12 +205,12 @@ export function PostCard({ post, onLike, onComment, onDelete, onDeleteComment, o
           </div>
         </div>
         <div className="flex items-center gap-2 text-muted-foreground/50">
-          <span className="text-[11px]">{timeAgo(post.createdAt)}</span>
+          <span className="text-[11px]">{timeAgo(post.createdAt, t)}</span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150 hover:text-foreground p-1"
-                aria-label="Mais opções"
+                aria-label={t('feed.moreOptions')}
               >
                 <MoreHorizontal className="h-4 w-4" strokeWidth={1.5} />
               </button>
@@ -213,13 +219,13 @@ export function PostCard({ post, onLike, onComment, onDelete, onDeleteComment, o
               {onHide && (
                 <DropdownMenuItem className="cursor-pointer" onClick={() => onHide(post.id)}>
                   <EyeOff className="mr-2 h-4 w-4" />
-                  <span>Ocultar publicação</span>
+                  <span>{t('feed.hidePost')}</span>
                 </DropdownMenuItem>
               )}
               {onReport && (
                 <DropdownMenuItem className="cursor-pointer" onClick={() => onReport(post.id)}>
                   <Flag className="mr-2 h-4 w-4" />
-                  <span>Denunciar publicação</span>
+                  <span>{t('feed.reportPost')}</span>
                 </DropdownMenuItem>
               )}
               {onDelete && (
@@ -227,7 +233,7 @@ export function PostCard({ post, onLike, onComment, onDelete, onDeleteComment, o
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="text-destructive focus:text-destructive cursor-pointer" onClick={() => onDelete(post.id)}>
                     <Trash2 className="mr-2 h-4 w-4" />
-                    <span>Excluir publicação</span>
+                    <span>{t('feed.deletePost')}</span>
                   </DropdownMenuItem>
                 </>
               )}
@@ -267,7 +273,7 @@ export function PostCard({ post, onLike, onComment, onDelete, onDeleteComment, o
         <button
           onClick={() => setShowCommentInput((v) => !v)}
           className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors duration-150"
-          aria-label="Comentar"
+          aria-label={t('feed.comment')}
         >
           <MessageCircle className="h-5 w-5" strokeWidth={1.5} />
           {post.totalComments > 0 && (
@@ -285,7 +291,7 @@ export function PostCard({ post, onLike, onComment, onDelete, onDeleteComment, o
               onClick={() => onViewAllComments(post.id)}
               className="text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors duration-150"
             >
-              Ver todos os {post.totalComments} comentários
+              {t('feed.viewAllComments', { count: post.totalComments })}
             </button>
           )}
 

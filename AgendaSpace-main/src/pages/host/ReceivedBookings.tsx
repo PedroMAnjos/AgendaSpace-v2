@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
 import { Calendar, Clock, DollarSign, Search, CheckCircle2, XCircle, Building2, User, Check, Ban } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -26,6 +27,9 @@ export default function ReceivedBookings() {
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
+
+  const dateLocale = i18n.language.startsWith('en') ? enUS : i18n.language.startsWith('es') ? es : ptBR;
 
   useEffect(() => {
     loadBookings();
@@ -38,8 +42,8 @@ export default function ReceivedBookings() {
       setBookings(data || []);
     } catch (error: any) {
       toast({
-        title: 'Erro ao carregar reservas recebidas',
-        description: error.response?.data?.message || error.message || 'Não foi possível carregar as reservas.',
+        title: t('bookings.errorLoadingReceived'),
+        description: error.response?.data?.message || error.message || t('bookings.errorLoadingReceivedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -52,14 +56,14 @@ export default function ReceivedBookings() {
     try {
       await updateBookingStatus(bookingId, payload);
       toast({
-        title: 'Status atualizado com sucesso',
-        description: `A reserva foi atualizada.`,
+        title: t('bookings.statusUpdated'),
+        description: t('bookings.bookingUpdated'),
       });
       await loadBookings();
     } catch (error: any) {
       toast({
-        title: 'Erro ao atualizar reserva',
-        description: error.response?.data?.message || error.message || 'Ocorreu um erro ao atualizar.',
+        title: t('bookings.errorUpdating'),
+        description: error.response?.data?.message || error.message || t('bookings.errorUpdatingDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -70,13 +74,13 @@ export default function ReceivedBookings() {
   const getStatusBadge = (status: string) => {
     switch (status.toUpperCase()) {
       case 'CONFIRMED':
-        return <Badge className="bg-emerald-600/90 text-white">Confirmada</Badge>;
+        return <Badge className="bg-emerald-600/90 text-white">{t('status.confirmed')}</Badge>;
       case 'PENDING':
-        return <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 border border-amber-500/30">Pendente</Badge>;
+        return <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 border border-amber-500/30">{t('status.pending')}</Badge>;
       case 'COMPLETED':
-        return <Badge variant="outline" className="text-muted-foreground">Concluída</Badge>;
+        return <Badge variant="outline" className="text-muted-foreground">{t('status.completed')}</Badge>;
       case 'CANCELLED':
-        return <Badge variant="destructive">Cancelada</Badge>;
+        return <Badge variant="destructive">{t('status.cancelled')}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -85,13 +89,13 @@ export default function ReceivedBookings() {
   const getStatusLabel = (status: string) => {
     switch (status.toUpperCase()) {
       case 'CONFIRMED':
-        return 'Confirmada';
+        return t('status.confirmed');
       case 'PENDING':
-        return 'Pendente';
+        return t('status.pending');
       case 'COMPLETED':
-        return 'Concluída';
+        return t('status.completed');
       case 'CANCELLED':
-        return 'Cancelada';
+        return t('status.cancelled');
       default:
         return status;
     }
@@ -141,10 +145,10 @@ export default function ReceivedBookings() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Reservas Recebidas
+            {t('bookings.receivedTitle')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Gerencie os pedidos de reserva e clientes dos seus espaços anunciados
+            {t('bookings.receivedSubtitle')}
           </p>
         </div>
 
@@ -152,36 +156,36 @@ export default function ReceivedBookings() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pendentes de Confirmação</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('bookings.pendingConfirmation')}</CardTitle>
               <Clock className="h-4 w-4 text-amber-500" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{pendingCount}</div>
-              <p className="text-xs text-muted-foreground">Aguardando sua ação como anfitrião</p>
+              <p className="text-xs text-muted-foreground">{t('bookings.pendingAction')}</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Reservas Confirmadas</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('bookings.confirmedBookings')}</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{confirmedCount}</div>
-              <p className="text-xs text-muted-foreground">Prontas para uso pelos clientes</p>
+              <p className="text-xs text-muted-foreground">{t('bookings.readyForUse')}</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Receita Estimada</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('bookings.estimatedRevenue')}</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
                 {totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
               </div>
-              <p className="text-xs text-muted-foreground">De reservas confirmadas e concluídas</p>
+              <p className="text-xs text-muted-foreground">{t('bookings.revenueDesc')}</p>
             </CardContent>
           </Card>
         </div>
@@ -191,7 +195,7 @@ export default function ReceivedBookings() {
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
             <Input
-              placeholder="Buscar por cliente, email ou espaço..."
+              placeholder={t('bookings.searchBookings')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 text-sm"
@@ -204,11 +208,11 @@ export default function ReceivedBookings() {
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Status</SelectItem>
-                <SelectItem value="PENDING">Pendentes</SelectItem>
-                <SelectItem value="CONFIRMED">Confirmadas</SelectItem>
-                <SelectItem value="COMPLETED">Concluídas</SelectItem>
-                <SelectItem value="CANCELLED">Canceladas</SelectItem>
+                <SelectItem value="all">{t('bookings.allStatuses')}</SelectItem>
+                <SelectItem value="PENDING">{t('bookings.pendingFilter')}</SelectItem>
+                <SelectItem value="CONFIRMED">{t('bookings.confirmedFilter')}</SelectItem>
+                <SelectItem value="COMPLETED">{t('bookings.completedFilter')}</SelectItem>
+                <SelectItem value="CANCELLED">{t('bookings.cancelledFilter')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -225,11 +229,11 @@ export default function ReceivedBookings() {
           <Card className="py-16 text-center">
             <CardContent className="flex flex-col items-center justify-center gap-3">
               <Building2 className="h-10 w-10 text-muted-foreground/40" />
-              <div className="text-base font-medium">Nenhuma reserva recebida</div>
+              <div className="text-base font-medium">{t('bookings.noReceived')}</div>
               <p className="text-sm text-muted-foreground max-w-md">
                 {searchTerm || statusFilter !== 'all'
-                  ? 'Nenhum resultado corresponde aos filtros aplicados.'
-                  : 'Assim que outros usuários reservarem seus espaços cadastrados, as solicitações aparecerão aqui.'}
+                  ? t('bookings.noReceivedFilter')
+                  : t('bookings.noReceivedEmpty')}
               </p>
             </CardContent>
           </Card>
@@ -246,17 +250,17 @@ export default function ReceivedBookings() {
                     <div className="w-12 h-12 shrink-0 rounded overflow-hidden border">
                       <SpaceImage
                         src={img}
-                        alt={space?.name || 'Espaço'}
+                        alt={space?.name || t('spaces.space')}
                         containerClassName="w-full h-full bg-muted flex items-center justify-center"
                         iconClassName="h-5 w-5 text-muted-foreground"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-base text-foreground truncate">
-                        {space?.name || 'Espaço Excluído'}
+                        {space?.name || t('bookings.deletedSpace')}
                       </h3>
                       <p className="text-sm text-muted-foreground">
-                        {group.bookings.length} {group.bookings.length === 1 ? 'reserva' : 'reservas'}
+                        {group.bookings.length} {group.bookings.length === 1 ? t('bookings.bookingSingular') : t('bookings.bookingPlural')}
                       </p>
                     </div>
                   </div>
@@ -274,7 +278,7 @@ export default function ReceivedBookings() {
                         
                         let cancelLabel = null;
                         if (booking.status === 'CANCELLED' && booking.cancellationReason === 'UNPAID_AT_START') {
-                          cancelLabel = 'Cancelada automaticamente por falta de pagamento';
+                          cancelLabel = t('bookings.cancelUnpaid');
                         }
 
                         return (
@@ -284,7 +288,7 @@ export default function ReceivedBookings() {
                                 {getStatusBadge(booking.status)}
                                 {isPending && (
                                   <span className="text-[10px] sm:text-xs font-medium text-amber-600 bg-amber-100/50 px-2 py-0.5 rounded-full border border-amber-200">
-                                    {booking.approvalStatus !== 'APPROVED' ? 'Aguardando Aprovação' : 'Aguardando Pagamento'}
+                                    {booking.approvalStatus !== 'APPROVED' ? t('bookings.awaitingApproval') : t('bookings.awaitingPayment')}
                                   </span>
                                 )}
                                 {cancelLabel && (
@@ -297,11 +301,11 @@ export default function ReceivedBookings() {
                               <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
                                 <span className="flex items-center gap-1.5 font-medium text-foreground">
                                   <User className="h-3.5 w-3.5 text-muted-foreground" />
-                                  {booking.user?.fullName || 'Cliente'} ({booking.user?.email})
+                                  {booking.user?.fullName || t('bookings.guest')} ({booking.user?.email})
                                 </span>
                                 <span className="flex items-center gap-1.5">
                                   <Calendar className="h-3.5 w-3.5" />
-                                  {format(start, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                                  {format(start, 'PPP', { locale: dateLocale })}
                                 </span>
                                 <span className="flex items-center gap-1.5">
                                   <Clock className="h-3.5 w-3.5" />
@@ -335,7 +339,7 @@ export default function ReceivedBookings() {
                                       className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 text-xs h-8"
                                     >
                                       <Check className="h-3.5 w-3.5" />
-                                      Aprovar
+                                      {t('bookings.approve')}
                                     </Button>
                                   )}
                                   <Button
@@ -346,7 +350,7 @@ export default function ReceivedBookings() {
                                     className="text-destructive hover:bg-destructive/10 gap-1.5 text-xs h-8"
                                   >
                                     <Ban className="h-3.5 w-3.5" />
-                                    Recusar
+                                    {t('bookings.reject')}
                                   </Button>
                                 </>
                               )}
@@ -361,7 +365,7 @@ export default function ReceivedBookings() {
                                     className="gap-1.5 text-xs h-8"
                                   >
                                     <CheckCircle2 className="h-3.5 w-3.5" />
-                                    Concluir
+                                    {t('bookings.complete')}
                                   </Button>
                                   <Button
                                     size="sm"
@@ -370,7 +374,7 @@ export default function ReceivedBookings() {
                                     onClick={() => handleUpdateStatus(booking.id, { status: 'CANCELLED' })}
                                     className="text-destructive hover:bg-destructive/10 text-xs h-8"
                                   >
-                                    Cancelar
+                                    {t('common.cancel')}
                                   </Button>
                                 </>
                               )}

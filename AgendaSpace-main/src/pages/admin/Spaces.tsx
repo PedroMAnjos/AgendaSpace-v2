@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -62,11 +63,12 @@ import { useAuth } from '@/contexts/AuthContext';
 
 /** Dot badge — green/red, no filled block */
 function StatusDot({ active, deleted }: { active: boolean; deleted?: boolean }) {
+  const { t } = useTranslation();
   if (deleted) {
     return (
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" />
-        Excluído
+        {t('spaces.deleted')}
       </span>
     );
   }
@@ -78,7 +80,7 @@ function StatusDot({ active, deleted }: { active: boolean; deleted?: boolean }) 
           active ? 'bg-success' : 'bg-muted-foreground/40'
         )}
       />
-      {active ? 'Ativo' : 'Inativo'}
+      {active ? t('status.active') : t('status.inactive')}
     </span>
   );
 }
@@ -129,6 +131,7 @@ interface SpaceSheetProps {
 }
 
 function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceSheetProps) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { uploadFile, uploading } = useFileUpload();
   const [saving, setSaving] = useState(false);
@@ -193,7 +196,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
     const MAX_GALLERY_SIZE = 10;
     
     if (gallery.length + files.length > MAX_GALLERY_SIZE) {
-      toast({ title: 'Limite excedido', description: `Você pode enviar no máximo ${MAX_GALLERY_SIZE} fotos.`, variant: 'destructive' });
+      toast({ title: t('spaces.limitExceededTitle'), description: t('spaces.limitExceededDesc', { max: MAX_GALLERY_SIZE }), variant: 'destructive' });
       return;
     }
 
@@ -202,11 +205,11 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       if (file.size > MAX_FILE_SIZE) {
-        toast({ title: 'Arquivo muito grande', description: `A imagem ${file.name} tem mais que 10MB.`, variant: 'destructive' });
+        toast({ title: t('spaces.fileTooLargeTitle'), description: t('spaces.fileTooLargeDesc', { name: file.name }), variant: 'destructive' });
         continue;
       }
       if (!file.type.startsWith('image/')) {
-        toast({ title: 'Tipo inválido', description: `O arquivo ${file.name} não é uma imagem válida.`, variant: 'destructive' });
+        toast({ title: t('spaces.invalidTypeTitle'), description: t('spaces.invalidTypeDesc', { name: file.name }), variant: 'destructive' });
         continue;
       }
       newItems.push({
@@ -268,10 +271,10 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
       const price = parseFloat(form.price_per_hour);
 
       if (isNaN(capacity) || capacity < 1) {
-        throw new Error('A capacidade deve ser um número inteiro válido maior que 0.');
+        throw new Error(t('spaces.invalidCapacity'));
       }
       if (isNaN(price) || price < 0) {
-        throw new Error('O preço por hora deve ser um valor numérico válido.');
+        throw new Error(t('spaces.invalidPrice'));
       }
 
       const payload: CreateSpacePayload = {
@@ -289,10 +292,10 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
 
       if (editing) {
         await updateSpace(editing.id, payload);
-        toast({ title: 'Espaço atualizado com sucesso.' });
+        toast({ title: t('spaces.updateSuccess') });
       } else {
         await createSpace(payload);
-        toast({ title: 'Espaço criado com sucesso.' });
+        toast({ title: t('spaces.createSuccess') });
       }
 
       onSaved();
@@ -305,8 +308,8 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
         ? Array.isArray(err.response.data.message)
           ? err.response.data.message.join(', ')
           : err.response.data.message
-        : err.message || 'Erro ao salvar espaço';
-      toast({ title: 'Erro ao salvar', description: message, variant: 'destructive' });
+        : err.message || t('spaces.saveError');
+      toast({ title: t('spaces.saveErrorTitle'), description: message, variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -321,21 +324,21 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
         {/* Sheet header */}
         <SheetHeader className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border/60 px-6 py-4">
           <SheetTitle className="text-base font-semibold tracking-tight">
-            {readOnly ? 'Visualizar Espaço' : editing ? 'Editar espaço' : 'Novo espaço'}
+            {readOnly ? t('spaces.viewSheetTitle') : editing ? t('spaces.editSheetTitle') : t('spaces.createSheetTitle')}
           </SheetTitle>
           <SheetDescription className="text-xs text-muted-foreground">
             {readOnly
-              ? 'Os dados deste espaço estão disponíveis apenas para visualização.'
+              ? t('spaces.viewSheetDesc')
               : editing
-              ? 'Altere os dados do espaço abaixo.'
-              : 'Preencha os dados para cadastrar um novo espaço.'}
+              ? t('spaces.editSheetDesc')
+              : t('spaces.createSheetDesc')}
           </SheetDescription>
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-6 py-6">
           {/* Gallery upload */}
           <div>
-            <FieldLabel htmlFor="images">Galeria de Fotos</FieldLabel>
+            <FieldLabel htmlFor="images">{t('spaces.photos')}</FieldLabel>
             
             {gallery.length > 0 && (
               <div className="grid grid-cols-3 gap-2 mb-3">
@@ -354,7 +357,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
                             onClick={() => promoteImage(item.id)}
                             className="text-[10px] uppercase font-semibold tracking-wider text-white bg-black/60 px-2 py-1 rounded"
                           >
-                            Tornar Capa
+                            {t('spaces.makeCover')}
                           </button>
                         )}
                         <button
@@ -368,7 +371,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
                     )}
                     {idx === 0 && (
                       <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-[10px] uppercase font-bold px-1.5 py-0.5 rounded shadow">
-                        Capa
+                        {t('spaces.cover')}
                       </div>
                     )}
                   </div>
@@ -384,7 +387,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
                   className="flex w-full flex-col items-center gap-2 rounded-md border border-dashed border-border/60 py-5 text-muted-foreground/60 hover:border-border hover:text-muted-foreground transition-all duration-150"
                 >
                   <ImagePlus className="h-5 w-5" strokeWidth={1.5} />
-                  <span className="text-xs">Clique para adicionar fotos</span>
+                  <span className="text-xs">{t('spaces.addPhotos')}</span>
                 </button>
                 <input
                   ref={fileRef}
@@ -400,13 +403,13 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
 
           {/* Name */}
           <div>
-            <FieldLabel htmlFor="name">Nome do espaço</FieldLabel>
+            <FieldLabel htmlFor="name">{t('spaces.spaceName')}</FieldLabel>
             <input
               id="name"
               className={inputCls}
               value={form.name}
               onChange={(e) => field('name')(e.target.value)}
-              placeholder="Ex: Sala de Reuniões Premium"
+              placeholder={t('spaces.spaceNamePlaceholder')}
               required
               disabled={readOnly}
             />
@@ -414,14 +417,14 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
 
           {/* Description */}
           <div>
-            <FieldLabel htmlFor="description">Descrição</FieldLabel>
+            <FieldLabel htmlFor="description">{t('spaces.spaceDesc')}</FieldLabel>
             <textarea
               id="description"
               className={cn(inputCls, 'resize-none leading-relaxed')}
               rows={3}
               value={form.description}
               onChange={(e) => field('description')(e.target.value)}
-              placeholder="Descreva o espaço brevemente…"
+              placeholder={t('spaces.spaceDescPlaceholder')}
               disabled={readOnly}
             />
           </div>
@@ -429,7 +432,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
           {/* Capacity + Price */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <FieldLabel htmlFor="capacity">Capacidade</FieldLabel>
+              <FieldLabel htmlFor="capacity">{t('spaces.spaceCapacity')}</FieldLabel>
               <input
                 id="capacity"
                 type="number"
@@ -443,7 +446,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
               />
             </div>
             <div>
-              <FieldLabel htmlFor="price">Preço/hora (R$)</FieldLabel>
+              <FieldLabel htmlFor="price">{t('spaces.spacePrice')}</FieldLabel>
               <input
                 id="price"
                 type="number"
@@ -461,25 +464,25 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
 
           {/* Resources */}
           <div>
-            <FieldLabel htmlFor="resources">Recursos</FieldLabel>
+            <FieldLabel htmlFor="resources">{t('spaces.spaceResources')}</FieldLabel>
             <input
               id="resources"
               className={inputCls}
               value={form.resources}
               onChange={(e) => field('resources')(e.target.value)}
-              placeholder="Wi-Fi, Projetor, Ar-condicionado, Quadro branco"
+              placeholder={t('spaces.spaceResourcesPlaceholder')}
               disabled={readOnly}
             />
             <p className="mt-1.5 text-[11px] text-muted-foreground/50">
-              Separe os recursos por vírgula.
+              {t('spaces.spaceResourcesDesc')}
             </p>
           </div>
 
           {/* Active toggle */}
           <div className="flex items-center justify-between rounded-md border border-border/60 bg-muted/30 px-4 py-3">
             <div>
-              <p className="text-sm font-medium text-foreground">Espaço ativo</p>
-              <p className="text-xs text-muted-foreground">Disponível para reservas</p>
+              <p className="text-sm font-medium text-foreground">{t('spaces.spaceActive')}</p>
+              <p className="text-xs text-muted-foreground">{t('spaces.spaceActiveDesc')}</p>
             </div>
             <Switch
               id="is_active"
@@ -497,7 +500,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
                 onClick={() => onOpenChange(false)}
                 className="flex-1 rounded-md py-2 text-sm font-medium bg-foreground text-background transition-colors duration-150"
               >
-                Fechar
+                {t('common.close')}
               </button>
             ) : (
               <>
@@ -506,7 +509,7 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
                   onClick={() => onOpenChange(false)}
                   className="flex-1 rounded-md py-2 text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
                 >
-                  Cancelar
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -521,10 +524,10 @@ function SpaceSheet({ open, onOpenChange, editing, onSaved, readOnly }: SpaceShe
                   {(saving || uploading) ? (
                     <span className="inline-flex items-center gap-2 justify-center">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Salvando…
+                      {t('spaces.saving')}
                     </span>
                   ) : (
-                    editing ? 'Salvar alterações' : 'Criar espaço'
+                    editing ? t('spaces.saveChanges') : t('spaces.createSpace')
                   )}
                 </button>
               </>
@@ -548,6 +551,7 @@ interface SpaceRowProps {
 }
 
 function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }: SpaceRowProps) {
+  const { t, i18n } = useTranslation();
   const resources = Array.isArray(space.resources) ? space.resources : [];
 
   return (
@@ -556,7 +560,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
       <div
         className="cursor-pointer hover:opacity-80 transition-opacity"
         onClick={() => onDetails(space)}
-        title="Ver detalhes do espaço"
+        title={t('spaces.seeDetails')}
       >
         <SpaceThumbnail space={space} />
       </div>
@@ -568,7 +572,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
             type="button"
             onClick={() => onDetails(space)}
             className="text-sm font-medium text-foreground truncate hover:underline text-left cursor-pointer"
-            title="Ver detalhes do espaço"
+            title={t('spaces.seeDetails')}
           >
             {space.name}
           </button>
@@ -581,7 +585,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
         )}
         {space.isDeleted && space.deletedAt && (
           <p className="mt-0.5 text-xs text-destructive truncate max-w-sm">
-            Excluído em {new Date(space.deletedAt).toLocaleDateString('pt-BR')}
+            {t('spaces.deletedOn', { date: new Date(space.deletedAt).toLocaleDateString(i18n.language) })}
           </p>
         )}
         {resources.length > 0 && (
@@ -596,20 +600,20 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
             ))}
             {resources.length > 4 && (
               <span className="text-[10px] text-muted-foreground/50">
-                +{resources.length - 4} mais
+                {t('spaces.moreResources', { count: resources.length - 4 })}
               </span>
             )}
           </div>
         )}
         {/* Mobile-only price & capacity fallback */}
         <div className="sm:hidden mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-          <span>{space.capacity} pessoas</span>
+          <span>{t('spaces.peopleCount', { count: space.capacity })}</span>
           <span>·</span>
           <span className="font-medium text-foreground">
             {Number(space.pricePerHour).toLocaleString('pt-BR', {
               style: 'currency',
               currency: 'BRL',
-            })}/h
+            })}{t('common.perHour')}
           </span>
         </div>
       </div>
@@ -627,7 +631,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
               style: 'currency',
               currency: 'BRL',
             })}
-            <span className="text-muted-foreground/50">/h</span>
+            <span className="text-muted-foreground/50">{t('common.perHour')}</span>
           </span>
         </div>
       </div>
@@ -637,7 +641,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
         <DropdownMenuTrigger asChild>
           <button
             className="h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground/60 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 hover:text-foreground hover:bg-muted transition-all duration-100 outline-none"
-            aria-label="Ações do espaço"
+            aria-label={t('spaces.spaceActions')}
           >
             <MoreVertical className="h-4 w-4" strokeWidth={1.5} />
           </button>
@@ -648,7 +652,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
             onClick={() => onDetails(space)}
           >
             <Eye className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
-            Ver Detalhes
+            {t('spaces.seeDetails')}
           </DropdownMenuItem>
 
           {!space.isDeleted ? (
@@ -658,7 +662,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
                 onClick={() => onEdit(space)}
               >
                 <Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
-                Editar
+                {t('spaces.edit')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="gap-2 text-sm cursor-pointer"
@@ -670,7 +674,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
                     space.isActive ? 'border-muted-foreground/40' : 'bg-success border-success'
                   )}
                 />
-                {space.isActive ? 'Desativar' : 'Ativar'}
+                {space.isActive ? t('spaces.deactivate') : t('spaces.activate')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -678,7 +682,7 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
                 onClick={() => onDelete(space.id)}
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                Excluir
+                {t('spaces.delete')}
               </DropdownMenuItem>
             </>
           ) : null}
@@ -691,18 +695,19 @@ function SpaceRow({ space, onEdit, onDelete, onToggleActive, onView, onDetails }
 // ─── Column header row ───────────────────────────────────────────────────────
 
 function ListHeader() {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-4 border-b border-border/60 px-4 py-2">
       <div className="h-10 w-10 shrink-0" />
       <div className="flex-1 text-[11px] font-medium uppercase tracking-widest text-muted-foreground/50">
-        Espaço
+        {t('spaces.space')}
       </div>
       <div className="hidden sm:flex items-center gap-6 shrink-0">
         <span className="w-10 text-[11px] font-medium uppercase tracking-widest text-muted-foreground/50 text-right">
-          Cap.
+          {t('spaces.capacity')}
         </span>
         <span className="w-20 text-[11px] font-medium uppercase tracking-widest text-muted-foreground/50 text-right">
-          Preço/h
+          {t('spaces.pricePerHour')}
         </span>
       </div>
       <div className="h-8 w-8 shrink-0" />
@@ -727,6 +732,7 @@ function SkeletonRow() {
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host' }) {
+  const { t } = useTranslation();
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -746,8 +752,8 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
       const data = mode === 'host' ? await fetchMySpaces() : await apiFetchSpaces(false, undefined, true);
       setSpaces(data ?? []);
     } catch (err: any) {
-      const message = err.response?.data?.message || err.message || 'Erro ao carregar espaços';
-      toast({ title: 'Erro ao carregar espaços', description: message, variant: 'destructive' });
+      const message = err.response?.data?.message || err.message || t('spaces.loadError');
+      toast({ title: t('spaces.loadError'), description: message, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -782,11 +788,11 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
         prev.map((s) => (s.id === space.id ? { ...s, isActive: updated.isActive } : s))
       );
       toast({
-        title: updated.isActive ? 'Espaço ativado.' : 'Espaço desativado.',
+        title: updated.isActive ? t('spaces.activatedMsg') : t('spaces.deactivatedMsg'),
       });
     } catch (err: any) {
       const message = err.response?.data?.message || err.message;
-      toast({ title: 'Erro ao alterar status', description: message, variant: 'destructive' });
+      toast({ title: t('spaces.statusError'), description: message, variant: 'destructive' });
     }
   };
 
@@ -797,11 +803,11 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
     try {
       await deleteSpace(deleteTarget);
       setSpaces((prev) => prev.map((s) => s.id === deleteTarget ? { ...s, isDeleted: true, deletedAt: new Date().toISOString() } : s));
-      toast({ title: 'Espaço excluído com sucesso.' });
+      toast({ title: t('spaces.deleteSuccess') });
       setDeleteTarget(null);
     } catch (err: any) {
       const message = err.response?.data?.message || err.message;
-      toast({ title: 'Erro ao excluir', description: message, variant: 'destructive' });
+      toast({ title: t('spaces.deleteError'), description: message, variant: 'destructive' });
     } finally {
       setIsDeleting(false);
     }
@@ -827,12 +833,12 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              {mode === 'host' ? 'Meus Espaços' : 'Espaços (Gestão Global)'}
+              {mode === 'host' ? t('spaces.manageTitle') : t('spaces.manageGlobalTitle')}
             </h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {mode === 'host'
-                ? `${spaces.length} ${spaces.length === 1 ? 'espaço anunciado' : 'espaços anunciados'} · ${activeCount} ativos`
-                : `${spaces.length} espaços cadastrados · ${activeCount} ativos`}
+                ? `${spaces.length === 1 ? t('spaces.listedSpace') : t('spaces.listedSpaces', { count: spaces.length })} · ${t('spaces.activeCount', { count: activeCount })}`
+                : `${t('spaces.registeredSpaces', { count: spaces.length })} · ${t('spaces.activeCount', { count: activeCount })}`}
             </p>
           </div>
           <button
@@ -844,14 +850,14 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
             )}
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
-            {mode === 'host' ? 'Anunciar espaço' : 'Novo espaço'}
+            {mode === 'host' ? t('spaces.newSpace') : t('spaces.newSpaceAdmin')}
           </button>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-4">
-            <TabsTrigger value="active">Ativos e Inativos</TabsTrigger>
-            <TabsTrigger value="deleted">Excluídos (Histórico)</TabsTrigger>
+            <TabsTrigger value="active">{t('spaces.activeAndInactive')}</TabsTrigger>
+            <TabsTrigger value="deleted">{t('spaces.history')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value={activeTab} className="space-y-4">
@@ -865,7 +871,7 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Buscar espaços…"
+                placeholder={t('spaces.searchPlaceholder')}
                 className={cn(
                   'w-full rounded-md bg-zinc-100 dark:bg-zinc-900 pl-9 pr-3 py-2 text-sm',
                   'placeholder:text-muted-foreground/40 text-foreground',
@@ -889,28 +895,28 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
                   </div>
                   <p className="text-sm font-medium text-foreground">
                     {searchTerm
-                      ? 'Nenhum resultado encontrado'
+                      ? t('spaces.noResults')
                       : activeTab === 'deleted'
-                      ? 'Nenhum espaço excluído no histórico'
+                      ? t('spaces.noDeleted')
                       : mode === 'host'
-                      ? 'Você ainda não anunciou nenhum espaço'
-                      : 'Nenhum espaço cadastrado'}
+                      ? t('spaces.noHostSpaces')
+                      : t('spaces.noAdminSpaces')}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {searchTerm
-                      ? 'Tente buscar por um nome diferente.'
+                      ? t('spaces.noResultsDesc')
                       : activeTab === 'deleted'
-                      ? 'Os espaços que você excluir aparecerão aqui como histórico.'
+                      ? t('spaces.noDeletedDesc')
                       : mode === 'host'
-                      ? 'Anuncie seu primeiro espaço para começar a receber reservas.'
-                      : 'Crie seu primeiro espaço para começar.'}
+                      ? t('spaces.noHostSpacesDesc')
+                      : t('spaces.noAdminSpacesDesc')}
                   </p>
                   {!searchTerm && activeTab === 'active' && (
                     <button
                       onClick={openCreate}
                       className="btn-shimmer mt-2 rounded-md bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 active:scale-[0.98] transition-all duration-200 shadow-sm"
                     >
-                      {mode === 'host' ? 'Anunciar primeiro espaço' : 'Criar primeiro espaço'}
+                      {mode === 'host' ? t('spaces.createFirst') : t('spaces.createFirstAdmin')}
                     </button>
                   )}
                 </div>
@@ -932,7 +938,7 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
             {/* Count footer */}
             {filtered.length > 0 && !loading && (
               <p className="text-xs text-muted-foreground/50 tabular-nums">
-                {filtered.length} espaços encontrados
+                {t('spaces.spacesFound', { count: filtered.length })}
               </p>
             )}
           </TabsContent>
@@ -963,19 +969,19 @@ export default function AdminSpaces({ mode = 'admin' }: { mode?: 'admin' | 'host
       <AlertDialog open={deleteTarget !== null} onOpenChange={(v) => !v && !isDeleting && setDeleteTarget(null)}>
         <AlertDialogContent className="max-w-sm">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-base">Excluir espaço?</AlertDialogTitle>
+            <AlertDialogTitle className="text-base">{t('spaces.deleteConfirmTitle')}</AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">
-              Você tem certeza que deseja excluir o espaço <strong>{spaces.find(s => s.id === deleteTarget)?.name}</strong>? Esta ação é irreversível e o anúncio não poderá ser reativado. O histórico de reservas existentes permanecerá preservado.
+              {t('spaces.deleteConfirmDesc', { name: spaces.find(s => s.id === deleteTarget)?.name || '' })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting} className="text-sm">Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting} className="text-sm">{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground text-sm hover:bg-destructive/90"
             >
-              {isDeleting ? 'Excluindo...' : 'Excluir'}
+              {isDeleting ? t('spaces.deleting') : t('spaces.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

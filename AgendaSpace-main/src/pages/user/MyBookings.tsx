@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +10,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Calendar, Clock, MapPin, Eye, X, Plus, DollarSign, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format, isPast, isToday, isFuture } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { PaymentDialog } from '@/components/booking/PaymentDialog';
@@ -24,6 +26,12 @@ import { SpaceImage } from '@/components/spaces/SpaceImage';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
+function getDateLocale(lang: string) {
+  if (lang.startsWith('en')) return enUS;
+  if (lang.startsWith('es')) return es;
+  return ptBR;
+}
+
 function getStatusVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
   switch (status.toLowerCase()) {
     case 'confirmed':  return 'default';
@@ -34,28 +42,28 @@ function getStatusVariant(status: string): 'default' | 'secondary' | 'destructiv
   }
 }
 
-function getStatusLabel(status: string): string {
+function getStatusLabel(status: string, t: TFunction): string {
   switch (status.toLowerCase()) {
-    case 'confirmed':  return 'Confirmada';
-    case 'pending':    return 'Pendente';
-    case 'completed':  return 'Concluída';
-    case 'cancelled':  return 'Cancelada';
+    case 'confirmed':  return t('status.confirmed');
+    case 'pending':    return t('status.pending');
+    case 'completed':  return t('status.completed');
+    case 'cancelled':  return t('status.cancelled');
     default:           return status;
   }
 }
 
 /** Inline sub-label for PENDING bookings showing what is still missing */
-function pendingSubLabel(booking: Booking): string | null {
+function pendingSubLabel(booking: Booking, t: TFunction): string | null {
   if (booking.status.toUpperCase() === 'CANCELLED' && booking.cancellationReason === 'UNPAID_AT_START') {
-    return 'Cancelada automaticamente por falta de pagamento';
+    return t('bookings.cancelUnpaid');
   }
   if (booking.status.toUpperCase() !== 'PENDING') return null;
   const ap = (booking.approvalStatus || 'PENDING').toUpperCase();
   const paid = !!booking.payment && booking.payment.status === 'SUCCESS';
-  if (ap === 'REJECTED') return 'Recusada pelo anfitrião';
-  if (paid && ap !== 'APPROVED') return 'Paga · aguardando aprovação';
-  if (!paid && ap === 'APPROVED') return 'Aprovada · aguardando pagamento';
-  return 'Aguardando pagamento e aprovação';
+  if (ap === 'REJECTED') return t('bookings.rejectedByHost');
+  if (paid && ap !== 'APPROVED') return t('bookings.paidAwaitingApproval');
+  if (!paid && ap === 'APPROVED') return t('bookings.approvedAwaitingPayment');
+  return t('bookings.awaitingPaymentAndApproval');
 }
 
 /** True only when a payment action makes sense (not paid, not terminal state) */
@@ -93,7 +101,8 @@ interface BookingRowProps {
 }
 
 function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
-  const sub = pendingSubLabel(booking);
+  const { t, i18n } = useTranslation();
+  const sub = pendingSubLabel(booking, t);
   const img = booking.space?.images?.[0]?.url || booking.space?.imageUrl || (booking.space as any)?.image_url;
 
   return (
@@ -105,7 +114,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
             <div className="w-full sm:w-24 h-24 shrink-0 rounded-md overflow-hidden border">
               <SpaceImage
                 src={img}
-                alt={booking.space?.name || 'Espaço'}
+                alt={booking.space?.name || t('spaces.space')}
                 containerClassName="w-full h-full bg-muted flex items-center justify-center"
                 iconClassName="h-8 w-8 text-muted-foreground"
               />
@@ -115,7 +124,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <h3 className="font-medium text-foreground truncate">{booking.space?.name ?? '—'}</h3>
                 <Badge variant={getStatusVariant(booking.status)}>
-                  {getStatusLabel(booking.status)}
+                  {getStatusLabel(booking.status, t)}
                 </Badge>
                 {sub && (
                   <span className="text-[10px] sm:text-xs font-medium text-amber-700 bg-amber-100/60 px-2 py-0.5 rounded-full border border-amber-200">
@@ -127,7 +136,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span>{format(new Date(booking.startDatetime), 'dd/MM/yyyy', { locale: ptBR })}</span>
+                  <span>{format(new Date(booking.startDatetime), 'dd/MM/yyyy', { locale: getDateLocale(i18n.language) })}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -139,7 +148,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
                 {booking.space?.capacity && (
                   <div className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span>{booking.space.capacity} pessoas</span>
+                    <span>{t('spaces.peopleCount', { count: booking.space.capacity })}</span>
                   </div>
                 )}
                 <div className="font-medium text-foreground">
@@ -179,7 +188,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
                 className="flex-1 sm:flex-none"
               >
                 <DollarSign className="mr-1.5 h-3.5 w-3.5" />
-                Pagar
+                {t('bookings.pay')}
               </Button>
             )}
 
@@ -189,10 +198,10 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
               variant="outline"
               onClick={() => onDetails(booking)}
               className="flex-1 sm:flex-none"
-              aria-label={`Ver detalhes de ${booking.space?.name}`}
+              aria-label={`${t('spaces.seeDetails')} ${booking.space?.name}`}
             >
               <Eye className="h-3.5 w-3.5 mr-1" />
-              <span className="text-xs">Detalhes</span>
+              <span className="text-xs">{t('bookings.details')}</span>
             </Button>
 
             {/* Cancel button */}
@@ -204,7 +213,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
                 className="text-destructive hover:text-destructive flex-1 sm:flex-none"
               >
                 <X className="h-3.5 w-3.5 mr-1" />
-                <span>{booking.status.toLowerCase() === 'pending' ? 'Cancelar Pedido' : 'Cancelar'}</span>
+                <span>{booking.status.toLowerCase() === 'pending' ? t('bookings.cancelOrder') : t('bookings.cancel')}</span>
               </Button>
             )}
           </div>
@@ -217,6 +226,7 @@ function BookingRow({ booking, onDetails, onPay, onCancel }: BookingRowProps) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function MyBookings() {
+  const { t } = useTranslation();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -242,14 +252,14 @@ export default function MyBookings() {
       setBookings(data || []);
     } catch (error: any) {
       toast({
-        title: 'Erro ao carregar reservas',
-        description: error.message || 'Não foi possível carregar as reservas.',
+        title: t('bookings.errorLoading'),
+        description: error.message || t('bookings.errorLoadingDesc'),
         variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [toast, t]);
 
   const openDetails = (booking: Booking) => {
     setDetailsSeed(booking);
@@ -266,15 +276,15 @@ export default function MyBookings() {
   };
 
   const cancelBooking = async (bookingId: string) => {
-    if (!confirm('Tem certeza que deseja cancelar esta reserva?')) return;
+    if (!confirm(t('bookings.cancelConfirm'))) return;
     try {
       await updateBookingStatus(bookingId, { status: 'CANCELLED' });
-      toast({ title: 'Reserva cancelada', description: 'Sua reserva foi cancelada com sucesso.' });
+      toast({ title: t('bookings.cancelSuccess'), description: t('bookings.cancelSuccessDesc') });
       await fetchBookings();
     } catch (error: any) {
       toast({
-        title: 'Erro ao cancelar reserva',
-        description: error.response?.data?.message || error.message || 'Não foi possível cancelar.',
+        title: t('bookings.cancelError'),
+        description: error.response?.data?.message || error.message || t('bookings.cancelErrorDesc'),
         variant: 'destructive',
       });
     }
@@ -306,7 +316,7 @@ export default function MyBookings() {
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Carregando suas reservas…</p>
+            <p className="text-muted-foreground">{t('bookings.loading')}</p>
           </div>
         </div>
       </AppLayout>
@@ -332,7 +342,7 @@ export default function MyBookings() {
         <h3 className="text-lg font-medium mb-2">{title}</h3>
         <p className="text-muted-foreground mb-4">{message}</p>
         {showCTA && (
-          <Button onClick={() => navigate('/spaces')}>Fazer Nova Reserva</Button>
+          <Button onClick={() => navigate('/spaces')}>{t('bookings.makeNewBooking')}</Button>
         )}
       </CardContent>
     </Card>
@@ -344,22 +354,22 @@ export default function MyBookings() {
         {/* Header */}
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Minhas Reservas</h1>
-            <p className="text-muted-foreground mt-1">Gerencie todas as suas reservas de espaços</p>
+            <h1 className="text-3xl font-bold text-foreground">{t('bookings.title')}</h1>
+            <p className="text-muted-foreground mt-1">{t('bookings.subtitle')}</p>
           </div>
           <Button onClick={() => navigate('/spaces')} className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Nova Reserva
+            {t('bookings.newBooking')}
           </Button>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Hoje', value: today.length },
-            { label: 'Próximas', value: upcoming.length },
-            { label: 'Pendentes', value: bookings.filter((b) => b.status.toLowerCase() === 'pending').length },
-            { label: 'Históricas', value: past.length },
+            { label: t('bookings.today'), value: today.length },
+            { label: t('bookings.upcoming'), value: upcoming.length },
+            { label: t('bookings.pending'), value: bookings.filter((b) => b.status.toLowerCase() === 'pending').length },
+            { label: t('bookings.past'), value: past.length },
           ].map(({ label, value }) => (
             <Card key={label}>
               <CardContent className="pt-5 pb-4">
@@ -373,9 +383,9 @@ export default function MyBookings() {
         {/* Tabs */}
         <Tabs defaultValue="upcoming" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="upcoming">Próximas ({upcoming.length})</TabsTrigger>
-            <TabsTrigger value="today">Hoje ({today.length})</TabsTrigger>
-            <TabsTrigger value="past">Histórico ({past.length})</TabsTrigger>
+            <TabsTrigger value="upcoming">{t('bookings.upcoming')} ({upcoming.length})</TabsTrigger>
+            <TabsTrigger value="today">{t('bookings.today')} ({today.length})</TabsTrigger>
+            <TabsTrigger value="past">{t('bookings.history')} ({past.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="upcoming" className="space-y-2 mt-4">
@@ -392,8 +402,8 @@ export default function MyBookings() {
             ) : (
               <EmptyState
                 icon={Calendar}
-                title="Nenhuma reserva próxima"
-                message="Você não tem reservas agendadas para os próximos dias."
+                title={t('bookings.noUpcomingTitle')}
+                message={t('bookings.noUpcomingDesc')}
                 showCTA
               />
             )}
@@ -413,8 +423,8 @@ export default function MyBookings() {
             ) : (
               <EmptyState
                 icon={Clock}
-                title="Nenhuma reserva hoje"
-                message="Você não tem reservas agendadas para hoje."
+                title={t('bookings.noTodayTitle')}
+                message={t('bookings.noTodayDesc')}
               />
             )}
           </TabsContent>
@@ -433,8 +443,8 @@ export default function MyBookings() {
             ) : (
               <EmptyState
                 icon={Calendar}
-                title="Nenhuma reserva no histórico"
-                message="Você ainda não tem reservas concluídas ou canceladas."
+                title={t('bookings.noPastTitle')}
+                message={t('bookings.noPastDesc')}
               />
             )}
           </TabsContent>

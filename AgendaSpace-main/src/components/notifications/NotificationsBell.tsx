@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bell, Check, CheckCircle2 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -14,9 +15,11 @@ import { useNavigate } from 'react-router-dom';
 import { getNotifications, markAsRead, markAllAsRead, Notification } from '@/lib/notifications.api';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
 
 export function NotificationsBell() {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language.startsWith('en') ? enUS : i18n.language.startsWith('es') ? es : ptBR;
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
@@ -88,11 +91,11 @@ export function NotificationsBell() {
       
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel className="flex items-center justify-between font-normal">
-          <span className="font-semibold text-foreground">Notificações</span>
+          <span className="font-semibold text-foreground">{t('notifications.title')}</span>
           {unreadCount > 0 && (
             <Button variant="ghost" size="sm" onClick={handleMarkAllAsRead} className="h-auto p-1 text-xs">
               <CheckCircle2 className="mr-1 h-3 w-3" />
-              Ler todas
+              {t('notifications.markAllRead')}
             </Button>
           )}
         </DropdownMenuLabel>
@@ -101,7 +104,7 @@ export function NotificationsBell() {
         <ScrollArea className="max-h-[300px] overflow-y-auto">
           {safeNotifications.length === 0 ? (
             <div className="py-6 text-center text-sm text-muted-foreground">
-              Nenhuma notificação
+              {t('notifications.emptyShort')}
             </div>
           ) : (
             <div className="flex flex-col gap-1 p-1">
@@ -120,7 +123,7 @@ export function NotificationsBell() {
                     </span>
                     {!n.readAt && (
                       <button
-                        title="Marcar como lida"
+                        title={t('notifications.markRead')}
                         onClick={(e) => handleMarkAsRead(n.id, e)}
                         className="text-muted-foreground hover:text-primary transition-colors"
                       >
@@ -132,7 +135,7 @@ export function NotificationsBell() {
                     {n.message}
                   </span>
                   <span className="text-xs text-muted-foreground/60">
-                    {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: ptBR })}
+                    {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: dateLocale })}
                   </span>
                 </div>
               ))}
@@ -141,7 +144,7 @@ export function NotificationsBell() {
         </ScrollArea>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="cursor-pointer justify-center text-center text-sm" onClick={() => { setIsOpen(false); navigate('/notifications'); }}>
-          Ver todas as notificações
+          {t('notifications.viewAll')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

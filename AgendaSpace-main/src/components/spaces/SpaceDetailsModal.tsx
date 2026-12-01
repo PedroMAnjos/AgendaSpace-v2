@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -15,6 +16,7 @@ export interface SpaceDetailsModalProps {
 }
 
 export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetailsModalProps) {
+  const { t } = useTranslation();
   if (!space) return null;
 
   const img = getSpaceImg(space);
@@ -27,7 +29,7 @@ export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetails
       <DialogContent className="w-[95vw] sm:max-w-xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-xl">{space.name}</DialogTitle>
-          <DialogDescription>Detalhes completos do espaço</DialogDescription>
+          <DialogDescription>{t('spaces.detailsSubtitle')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -40,21 +42,21 @@ export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetails
           {/* Info grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h4 className="font-medium mb-2 text-sm text-foreground">Informações Gerais</h4>
+              <h4 className="font-medium mb-2 text-sm text-foreground">{t('spaces.generalInfo')}</h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Capacidade:</span>
-                  <span className="font-medium">{space.capacity} pessoas</span>
+                  <span className="text-muted-foreground">{t('spaces.capacityLabel')}</span>
+                  <span className="font-medium">{t('spaces.peopleCount', { count: space.capacity })}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Preço por hora:</span>
-                  <span className="font-medium text-primary">R$ {price}/h</span>
+                  <span className="text-muted-foreground">{t('spaces.pricePerHourLabel')}</span>
+                  <span className="font-medium text-primary">R$ {price}{t('common.perHour')}</span>
                 </div>
                 {hostName && (
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground flex items-center gap-1">
                       <User2 className="h-3.5 w-3.5" />
-                      Anfitrião:
+                      {t('spaces.hostLabel')}
                     </span>
                     <span className="font-medium">{hostName}</span>
                   </div>
@@ -63,7 +65,7 @@ export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetails
             </div>
 
             <div>
-              <h4 className="font-medium mb-2 text-sm text-foreground">Recursos Disponíveis</h4>
+              <h4 className="font-medium mb-2 text-sm text-foreground">{t('spaces.availableResources')}</h4>
               {resources.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
                   {resources.map((r: string) => (
@@ -71,7 +73,7 @@ export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetails
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">Nenhum recurso informado.</p>
+                <p className="text-xs text-muted-foreground">{t('spaces.noResources')}</p>
               )}
             </div>
           </div>
@@ -79,7 +81,7 @@ export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetails
           {/* Description */}
           {space.description && (
             <div>
-              <h4 className="font-medium mb-1 text-sm text-foreground">Descrição</h4>
+              <h4 className="font-medium mb-1 text-sm text-foreground">{t('spaces.spaceDesc')}</h4>
               <p className="text-sm text-muted-foreground whitespace-pre-line">{space.description}</p>
             </div>
           )}
@@ -87,13 +89,13 @@ export function SpaceDetailsModal({ space, open, onClose, onBook }: SpaceDetails
           {/* CTAs */}
           <div className="flex flex-col-reverse sm:flex-row gap-2 pt-2">
             <Button variant="outline" onClick={onClose} className="w-full sm:flex-1">
-              Fechar
+              {t('common.close')}
             </Button>
             <Button
               className="w-full sm:flex-1"
               onClick={() => onBook(space)}
             >
-              Reservar Agora
+              {t('spaces.bookNow')}
             </Button>
           </div>
         </div>

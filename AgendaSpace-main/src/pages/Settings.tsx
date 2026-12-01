@@ -11,6 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User, Lock, Bell, Shield, Save, AlertTriangle, KeyRound, Laptop, Smartphone, CheckCircle2, XCircle, Send, RefreshCw, BellOff, Info, Sun, Moon, Monitor } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 import { updateMyProfile, getMyPreferences, updateMyPreferences, UserPreferences } from '@/lib/users.api';
 import { 
   isPushSupported, 
@@ -48,6 +49,7 @@ import { useTheme } from 'next-themes';
 
 function ThemeSelector() {
   const { theme, setTheme } = useTheme();
+  const { t } = useTranslation();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
   if (!mounted) return null;
@@ -55,21 +57,21 @@ function ThemeSelector() {
   const options = [
     {
       value: 'light' as const,
-      label: 'Claro',
+      label: t('settings.preferences.themeLight'),
       icon: Sun,
-      description: 'Fundo branco com texto escuro',
+      description: t('settings.preferences.themeLightDesc'),
     },
     {
       value: 'dark' as const,
-      label: 'Escuro',
+      label: t('settings.preferences.themeDark'),
       icon: Moon,
-      description: 'Fundo escuro com texto claro',
+      description: t('settings.preferences.themeDarkDesc'),
     },
     {
       value: 'system' as const,
-      label: 'Sistema',
+      label: t('settings.preferences.themeSystem'),
       icon: Monitor,
-      description: 'Segue a preferência do seu dispositivo',
+      description: t('settings.preferences.themeSystemDesc'),
     },
   ];
 
@@ -112,6 +114,7 @@ function ThemeSelector() {
 
 export default function Settings() {
   const { user, refreshUser } = useAuth();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -478,8 +481,8 @@ export default function Settings() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Configurações</h1>
-          <p className="text-muted-foreground mt-1">Gerencie suas preferências e configurações da conta</p>
+          <h1 className="text-3xl font-bold text-foreground">{t('settings.title', 'Configurações')}</h1>
+          <p className="text-muted-foreground mt-1">{t('settings.subtitle', 'Gerencie suas preferências e configurações da conta')}</p>
         </div>
 
         {user && !user.isVerified && (
@@ -487,20 +490,20 @@ export default function Settings() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
               <div>
-                <h3 className="text-sm font-medium text-amber-950 dark:text-amber-200">Sua conta não está verificada</h3>
-                <p className="mt-1 text-sm text-amber-900/85 dark:text-amber-300/85">
-                  Para acessar todas as funcionalidades da plataforma, você precisa verificar seu endereço de email ({user.email}).
-                </p>
-                <div className="mt-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleResendVerification}
-                    disabled={loading}
-                    className="border-amber-500/30 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 text-foreground transition-colors"
-                  >
-                    {loading ? 'Enviando...' : 'Reenviar email de confirmação'}
-                  </Button>
+              <h3 className="text-sm font-medium text-amber-950 dark:text-amber-200">{t('settings.accountNotVerified', 'Sua conta não está verificada')}</h3>
+              <p className="mt-1 text-sm text-amber-900/85 dark:text-amber-300/85">
+                {t('settings.accountNotVerifiedDesc', 'Para acessar todas as funcionalidades da plataforma, você precisa verificar seu endereço de email ({user.email}).')}
+              </p>
+              <div className="mt-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResendVerification}
+                  disabled={loading}
+                  className="border-amber-500/30 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 text-foreground transition-colors"
+                >
+                  {loading ? 'Enviando...' : t('settings.resendVerification', 'Reenviar email de confirmação')}
+                </Button>
                 </div>
               </div>
             </div>
@@ -509,18 +512,18 @@ export default function Settings() {
 
         <Tabs defaultValue="profile" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="profile">Perfil</TabsTrigger>
-            <TabsTrigger value="notifications">Notificações</TabsTrigger>
-            <TabsTrigger value="security">Segurança</TabsTrigger>
-            <TabsTrigger value="preferences">Preferências</TabsTrigger>
+            <TabsTrigger value="profile">{t('settings.tabs.profile', 'Perfil')}</TabsTrigger>
+            <TabsTrigger value="notifications">{t('settings.tabs.notifications', 'Notificações')}</TabsTrigger>
+            <TabsTrigger value="security">{t('settings.tabs.security', 'Segurança')}</TabsTrigger>
+            <TabsTrigger value="preferences">{t('settings.tabs.preferences', 'Preferências')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center"><User className="mr-2 h-5 w-5" /> Informações do Perfil</CardTitle>
-                <CardDescription>Atualize suas informações pessoais e dados de contato</CardDescription>
-              </CardHeader>
+                <CardHeader>
+                  <CardTitle className="flex items-center"><User className="mr-2 h-5 w-5" /> {t('settings.profile.title', 'Informações do Perfil')}</CardTitle>
+                  <CardDescription>{t('settings.profile.desc', 'Atualize suas informações pessoais e dados de contato')}</CardDescription>
+                </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center space-x-4">
@@ -533,29 +536,29 @@ export default function Settings() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="space-y-2">
-                      <h3 className="text-lg font-medium">Foto do Perfil</h3>
-                      <p className="text-sm text-muted-foreground">Escolha uma imagem para seu perfil. Recomendamos imagens quadradas.</p>
+                      <h3 className="text-lg font-medium">{t('settings.profile.avatar.title', 'Foto do Perfil')}</h3>
+                      <p className="text-sm text-muted-foreground">{t('settings.profile.avatar.desc', 'Escolha uma imagem para seu perfil. Recomendamos imagens quadradas.')}</p>
                     </div>
                   </div>
-                  <FileUpload accept="image/*" maxSize={5} onFileSelect={setAvatarFile} preview={avatarFile ? URL.createObjectURL(avatarFile) : undefined} label="Upload de Avatar" />
+                  <FileUpload accept="image/*" maxSize={5} onFileSelect={setAvatarFile} preview={avatarFile ? URL.createObjectURL(avatarFile) : undefined} label={t('settings.profile.avatar.upload', 'Upload de Avatar')} />
                 </div>
                 <Separator />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="full_name">Nome Completo</Label>
+                    <Label htmlFor="full_name">{t('settings.profile.fullName', 'Nome Completo')}</Label>
                     <Input id="full_name" value={profileData.fullName} onChange={(e) => setProfileData({ ...profileData, fullName: e.target.value })} />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Telefone</Label>
+                    <Label htmlFor="phone">{t('settings.profile.phone', 'Telefone')}</Label>
                     <Input id="phone" value={profileData.phone} onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })} placeholder="+55 (11) 99999-9999" />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="bio">Biografia</Label>
-                    <Textarea id="bio" value={profileData.bio} onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })} placeholder="Conte um pouco sobre você..." rows={3} />
+                    <Label htmlFor="bio">{t('settings.profile.bio', 'Biografia')}</Label>
+                    <Textarea id="bio" value={profileData.bio} onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })} placeholder={t('settings.profile.bioPlaceholder', 'Conte um pouco sobre você...')} rows={3} />
                   </div>
                 </div>
                 <Button onClick={handleSaveProfile} disabled={loading || uploading}>
-                  <Save className="mr-2 h-4 w-4" /> {(loading || uploading) ? 'Salvando...' : 'Salvar Alterações'}
+                  <Save className="mr-2 h-4 w-4" /> {(loading || uploading) ? 'Salvando...' : t('settings.profile.save', 'Salvar Alterações')}
                 </Button>
               </CardContent>
             </Card>
@@ -563,10 +566,10 @@ export default function Settings() {
 
           <TabsContent value="security" className="space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center"><Shield className="mr-2 h-5 w-5" /> Configurações de Segurança</CardTitle>
-                <CardDescription>Proteja sua conta e atualize suas credenciais</CardDescription>
-              </CardHeader>
+                <CardHeader>
+                  <CardTitle className="flex items-center"><Shield className="mr-2 h-5 w-5" /> {t('settings.security.title', 'Configurações de Segurança')}</CardTitle>
+                  <CardDescription>{t('settings.security.desc', 'Proteja sua conta e atualize suas credenciais')}</CardDescription>
+                </CardHeader>
               <CardContent className="space-y-6">
                 
                 {/* Email Change */}
@@ -576,43 +579,43 @@ export default function Settings() {
                     <div className="flex items-center gap-3">
                       <Input value={user?.email || ''} readOnly className="max-w-md bg-muted text-muted-foreground" />
                       <Dialog open={emailChangeOpen} onOpenChange={(o) => { setEmailChangeOpen(o); if(!o) resetDialogStates(); }}>
-                        <DialogTrigger asChild><Button variant="outline">Alterar Email</Button></DialogTrigger>
+                        <DialogTrigger asChild><Button variant="outline">{t('settings.security.changeEmail', 'Alterar Email')}</Button></DialogTrigger>
                         <DialogContent>
                           <DialogHeader>
-                            <DialogTitle>Alterar Email</DialogTitle>
+                            <DialogTitle>{t('settings.security.changeEmail', 'Alterar Email')}</DialogTitle>
                             <DialogDescription>
-                              {step === 'INIT' ? 'Por segurança, precisamos da sua senha atual.' : 'Insira o código enviado.'}
+                              {step === 'INIT' ? t('settings.security.changeEmailInitDesc', 'Por segurança, precisamos da sua senha atual.') : t('settings.security.changeEmailConfirmDesc', 'Insira o código enviado.')}
                             </DialogDescription>
                           </DialogHeader>
                           <div className="space-y-4 py-4">
                             {step === 'INIT' ? (
                               <>
                                 <div className="space-y-2">
-                                  <Label>Novo Email</Label>
+                                  <Label>{t('settings.security.newEmail', 'Novo Email')}</Label>
                                   <Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label>Senha Atual</Label>
+                                  <Label>{t('settings.security.currentPassword', 'Senha Atual')}</Label>
                                   <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                                 </div>
                               </>
                             ) : (
                               <div className="space-y-2">
-                                <Label>Código de Verificação (2FA)</Label>
+                                <Label>{t('settings.security.verificationCode', 'Código de Verificação (2FA)')}</Label>
                                 <Input type="text" value={code} onChange={(e) => setCode(e.target.value)} />
                               </div>
                             )}
                           </div>
                           <DialogFooter>
-                            <Button variant="outline" onClick={() => setEmailChangeOpen(false)}>Cancelar</Button>
+                            <Button variant="outline" onClick={() => setEmailChangeOpen(false)}>{t('common.cancel', 'Cancelar')}</Button>
                             <Button onClick={step === 'INIT' ? handleChangeEmailInit : handleChangeEmailConfirm} disabled={loading}>
-                              {loading ? 'Processando...' : 'Confirmar'}
+                              {loading ? 'Processando...' : t('common.confirm', 'Confirmar')}
                             </Button>
                           </DialogFooter>
                         </DialogContent>
                       </Dialog>
                     </div>
-                    {user?.isVerified ? <p className="text-xs text-success">Endereço verificado.</p> : <p className="text-xs text-warning">Aguardando verificação.</p>}
+                    {user?.isVerified ? <p className="text-xs text-success">{t('settings.security.emailVerified', 'Endereço verificado.')}</p> : <p className="text-xs text-warning">{t('settings.security.emailPending', 'Aguardando verificação.')}</p>}
                   </div>
                 </div>
 
@@ -622,57 +625,57 @@ export default function Settings() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Autenticação de Dois Fatores (2FA por Email)</Label>
-                      <p className="text-sm text-muted-foreground">
-                        Adiciona uma camada extra de segurança exigindo um código enviado por email.
-                      </p>
+                    <Label>{t('settings.security.twoFactor.title', 'Autenticação de Dois Fatores (2FA por Email)')}</Label>
+                    <p className="text-sm text-muted-foreground">
+                      {t('settings.security.twoFactor.desc', 'Adiciona uma camada extra de segurança exigindo um código enviado por email.')}
+                    </p>
                     </div>
                     {securityStatus.isTwoFactorEnabled ? (
                       <Dialog open={disable2FAOpen} onOpenChange={(o) => { setDisable2FAOpen(o); if(!o) resetDialogStates(); }}>
-                        <DialogTrigger asChild><Button variant="destructive">Desativar</Button></DialogTrigger>
+                        <DialogTrigger asChild><Button variant="destructive">{t('settings.security.disable2FA', 'Desativar')}</Button></DialogTrigger>
                         <DialogContent>
-                          <DialogHeader><DialogTitle>Desativar 2FA</DialogTitle></DialogHeader>
+                          <DialogHeader><DialogTitle>{t('settings.security.disable2FATitle', 'Desativar 2FA')}</DialogTitle></DialogHeader>
                           <div className="space-y-4 py-4">
                             {step === 'INIT' ? (
                               <div className="space-y-2">
-                                <Label>Senha Atual</Label>
+                                <Label>{t('settings.security.currentPassword', 'Senha Atual')}</Label>
                                 <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                               </div>
                             ) : (
                               <div className="space-y-2">
-                                <Label>{useRecovery ? 'Código de Recuperação' : 'Código (Email)'}</Label>
+                                <Label>{useRecovery ? t('settings.security.recoveryCode', 'Código de Recuperação') : t('settings.security.emailCode', 'Código (Email)')}</Label>
                                 <Input type="text" value={code} onChange={(e) => setCode(e.target.value)} />
                                 <button className="text-xs underline mt-2" onClick={() => setUseRecovery(!useRecovery)}>
-                                  {useRecovery ? 'Usar código do email' : 'Usar código de recuperação'}
+                                  {useRecovery ? t('settings.security.useEmailCode', 'Usar código do email') : t('settings.security.useRecoveryCode', 'Usar código de recuperação')}
                                 </button>
                               </div>
                             )}
                           </div>
                           <DialogFooter>
-                            <Button onClick={step === 'INIT' ? handleDisable2FAInit : handleDisable2FAConfirm} disabled={loading}>Confirmar</Button>
+                            <Button onClick={step === 'INIT' ? handleDisable2FAInit : handleDisable2FAConfirm} disabled={loading}>{t('common.confirm', 'Confirmar')}</Button>
                           </DialogFooter>
                         </DialogContent>
                       </Dialog>
                     ) : (
                       <Dialog open={enable2FAOpen} onOpenChange={(o) => { setEnable2FAOpen(o); if(!o) resetDialogStates(); }}>
-                        <DialogTrigger asChild><Button>Ativar 2FA</Button></DialogTrigger>
+                        <DialogTrigger asChild><Button>{t('settings.security.enable2FA', 'Ativar 2FA')}</Button></DialogTrigger>
                         <DialogContent className="max-w-md">
-                          <DialogHeader><DialogTitle>Ativar 2FA</DialogTitle></DialogHeader>
+                          <DialogHeader><DialogTitle>{t('settings.security.enable2FATitle', 'Ativar 2FA')}</DialogTitle></DialogHeader>
                           <div className="space-y-4 py-4">
                             {step === 'INIT' ? (
                               <div className="space-y-2">
-                                <Label>Senha Atual</Label>
+                                <Label>{t('settings.security.currentPassword', 'Senha Atual')}</Label>
                                 <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                               </div>
                             ) : step === 'CONFIRM' ? (
                               <div className="space-y-2">
-                                <Label>Código enviado para {user?.email}</Label>
+                                <Label>{t('settings.security.codeSentTo', 'Código enviado para {email}', { email: user?.email })}</Label>
                                 <Input type="text" value={code} onChange={(e) => setCode(e.target.value)} />
                               </div>
                             ) : (
                               <div className="space-y-4">
-                                <p className="text-sm font-medium text-success">2FA Ativado com sucesso!</p>
-                                <p className="text-sm text-muted-foreground">Guarde estes códigos de recuperação em um local seguro. Eles são mostrados apenas uma vez.</p>
+                                <p className="text-sm font-medium text-success">{t('settings.security.twoFactorEnabled', '2FA Ativado com sucesso!')}</p>
+                                <p className="text-sm text-muted-foreground">{t('settings.security.recoveryCodesDesc', 'Guarde estes códigos de recuperação em um local seguro. Eles são mostrados apenas uma vez.')}</p>
                                 <div className="grid grid-cols-2 gap-2 bg-muted p-4 rounded-md text-xs font-mono">
                                   {recoveryCodes.map(c => <div key={c}>{c}</div>)}
                                 </div>
@@ -681,10 +684,10 @@ export default function Settings() {
                           </div>
                           <DialogFooter>
                             {step === 'SUCCESS' ? (
-                              <Button onClick={() => setEnable2FAOpen(false)}>Concluir</Button>
+                              <Button onClick={() => setEnable2FAOpen(false)}>{t('common.finish', 'Concluir')}</Button>
                             ) : (
                               <Button onClick={step === 'INIT' ? handleEnable2FAInit : handleEnable2FAConfirm} disabled={loading}>
-                                {step === 'INIT' ? 'Avançar' : 'Confirmar'}
+                                {step === 'INIT' ? t('common.advance', 'Avançar') : t('common.confirm', 'Confirmar')}
                               </Button>
                             )}
                           </DialogFooter>
@@ -697,26 +700,26 @@ export default function Settings() {
                     <div className="pl-4 border-l-2 border-muted pt-2">
                       <p className="text-sm mb-2">Você possui {securityStatus.recoveryCodesRemaining} códigos de recuperação restantes.</p>
                       <Dialog open={regenOpen} onOpenChange={(o) => { setRegenOpen(o); if(!o) resetDialogStates(); }}>
-                        <DialogTrigger asChild><Button variant="outline" size="sm"><KeyRound className="w-4 h-4 mr-2" />Regerar Códigos</Button></DialogTrigger>
+                        <DialogTrigger asChild><Button variant="outline" size="sm"><KeyRound className="w-4 h-4 mr-2" />{t('settings.security.regenerateCodes', 'Regerar Códigos')}</Button></DialogTrigger>
                         <DialogContent>
-                          <DialogHeader><DialogTitle>Regerar Códigos</DialogTitle></DialogHeader>
+                          <DialogHeader><DialogTitle>{t('settings.security.regenerateCodes', 'Regerar Códigos')}</DialogTitle></DialogHeader>
                           <div className="space-y-4 py-4">
                             {step === 'INIT' ? (
                               <div className="space-y-2">
-                                <Label>Senha Atual</Label>
+                                <Label>{t('settings.security.currentPassword', 'Senha Atual')}</Label>
                                 <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                               </div>
                             ) : step === 'CONFIRM' ? (
                               <div className="space-y-2">
-                                <Label>{useRecovery ? 'Código de Recuperação' : 'Código (Email)'}</Label>
+                                <Label>{useRecovery ? t('settings.security.recoveryCode', 'Código de Recuperação') : t('settings.security.emailCode', 'Código (Email)')}</Label>
                                 <Input type="text" value={code} onChange={(e) => setCode(e.target.value)} />
                                 <button className="text-xs underline mt-2" onClick={() => setUseRecovery(!useRecovery)}>
-                                  {useRecovery ? 'Usar código do email' : 'Usar código de recuperação'}
+                                  {useRecovery ? t('settings.security.useEmailCode', 'Usar código do email') : t('settings.security.useRecoveryCode', 'Usar código de recuperação')}
                                 </button>
                               </div>
                             ) : (
                               <div className="space-y-4">
-                                <p className="text-sm font-medium text-success">Códigos regerados!</p>
+                                <p className="text-sm font-medium text-success">{t('settings.security.codesRegenerated', 'Códigos regerados!')}</p>
                                 <div className="grid grid-cols-2 gap-2 bg-muted p-4 rounded-md text-xs font-mono">
                                   {recoveryCodes.map(c => <div key={c}>{c}</div>)}
                                 </div>
@@ -725,10 +728,10 @@ export default function Settings() {
                           </div>
                           <DialogFooter>
                             {step === 'SUCCESS' ? (
-                              <Button onClick={() => setRegenOpen(false)}>Concluir</Button>
+                              <Button onClick={() => setRegenOpen(false)}>{t('common.finish', 'Concluir')}</Button>
                             ) : (
                               <Button onClick={step === 'INIT' ? handleRegenInit : handleRegenConfirm} disabled={loading}>
-                                {step === 'INIT' ? 'Avançar' : 'Confirmar'}
+                                {step === 'INIT' ? t('common.advance', 'Avançar') : t('common.confirm', 'Confirmar')}
                               </Button>
                             )}
                           </DialogFooter>
@@ -742,36 +745,36 @@ export default function Settings() {
 
                 {/* Change Password */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium">Alterar Senha</h3>
+                  <h3 className="text-lg font-medium">{t('settings.security.changePassword.title', 'Alterar Senha')}</h3>
                   <Dialog open={passwordOpen} onOpenChange={(o) => { setPasswordOpen(o); if(!o) { resetDialogStates(); setNewPassword(''); } }}>
-                    <DialogTrigger asChild><Button variant="outline"><Lock className="mr-2 h-4 w-4" /> Alterar Senha</Button></DialogTrigger>
+                    <DialogTrigger asChild><Button variant="outline"><Lock className="mr-2 h-4 w-4" /> {t('settings.security.changePassword.title', 'Alterar Senha')}</Button></DialogTrigger>
                     <DialogContent>
-                      <DialogHeader><DialogTitle>Alterar Senha</DialogTitle></DialogHeader>
+                      <DialogHeader><DialogTitle>{t('settings.security.changePassword.title', 'Alterar Senha')}</DialogTitle></DialogHeader>
                       <div className="space-y-4 py-4">
                         {step === 'INIT' ? (
                           <>
                             <div className="space-y-2">
-                              <Label>Senha Atual</Label>
+                              <Label>{t('settings.security.currentPassword', 'Senha Atual')}</Label>
                               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                             </div>
                             <div className="space-y-2">
-                              <Label>Nova Senha</Label>
+                              <Label>{t('settings.security.newPassword', 'Nova Senha')}</Label>
                               <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
                             </div>
                           </>
                         ) : (
                           <div className="space-y-2">
-                            <Label>{useRecovery ? 'Código de Recuperação' : 'Código (Email)'}</Label>
+                            <Label>{useRecovery ? t('settings.security.recoveryCode', 'Código de Recuperação') : t('settings.security.emailCode', 'Código (Email)')}</Label>
                             <Input type="text" value={code} onChange={(e) => setCode(e.target.value)} />
                             <button className="text-xs underline mt-2" onClick={() => setUseRecovery(!useRecovery)}>
-                              {useRecovery ? 'Usar código do email' : 'Usar código de recuperação'}
+                              {useRecovery ? t('settings.security.useEmailCode', 'Usar código do email') : t('settings.security.useRecoveryCode', 'Usar código de recuperação')}
                             </button>
                           </div>
                         )}
                       </div>
                       <DialogFooter>
                         <Button onClick={step === 'INIT' ? handleChangePasswordInit : handleChangePasswordConfirm} disabled={loading}>
-                          {step === 'INIT' ? 'Confirmar' : 'Validar Código'}
+                          {step === 'INIT' ? t('common.confirm', 'Confirmar') : t('common.validateCode', 'Validar Código')}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -787,18 +790,18 @@ export default function Settings() {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <Bell className="mr-2 h-5 w-5" />
-                  Notificações e Privacidade
+                  {t('settings.notifications.title', 'Notificações e Privacidade')}
                 </CardTitle>
                 <CardDescription>
-                  Configure como o AgendaSpace se comunica com você e com outros usuários
+                  {t('settings.notifications.desc', 'Configure como o AgendaSpace se comunica com você e com outros usuários')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Emails do Sistema (Geral)</Label>
-                      <p className="text-sm text-muted-foreground">Receba alertas globais sobre sua conta</p>
+                      <Label>{t('settings.notifications.systemEmails', 'Emails do Sistema (Geral)')}</Label>
+                      <p className="text-sm text-muted-foreground">{t('settings.notifications.systemEmailsDesc', 'Receba alertas globais sobre sua conta')}</p>
                     </div>
                     <Switch 
                       checked={preferences.emailNotifications}
@@ -817,8 +820,8 @@ export default function Settings() {
                   <Separator />
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Email de Reservas</Label>
-                      <p className="text-sm text-muted-foreground">Notificações sobre status, pagamentos e cancelamentos de reservas</p>
+                      <Label>{t('settings.notifications.bookingEmails', 'Email de Reservas')}</Label>
+                      <p className="text-sm text-muted-foreground">{t('settings.notifications.bookingEmailsDesc', 'Notificações sobre status, pagamentos e cancelamentos de reservas')}</p>
                     </div>
                     <Switch 
                       checked={preferences.emailBookings}
@@ -837,8 +840,8 @@ export default function Settings() {
                   <Separator />
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Lembretes por Email</Label>
-                      <p className="text-sm text-muted-foreground">Receba um lembrete antes do início da sua reserva</p>
+                      <Label>{t('settings.notifications.emailReminders', 'Lembretes por Email')}</Label>
+                      <p className="text-sm text-muted-foreground">{t('settings.notifications.emailRemindersDesc', 'Receba um lembrete antes do início da sua reserva')}</p>
                     </div>
                     <Switch 
                       checked={preferences.emailReminders}
@@ -857,8 +860,8 @@ export default function Settings() {
                   <Separator />
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Avisos de Login</Label>
-                      <p className="text-sm text-muted-foreground">Ser avisado ao concluir um novo login em outro dispositivo</p>
+                      <Label>{t('settings.notifications.loginAlerts', 'Avisos de Login')}</Label>
+                      <p className="text-sm text-muted-foreground">{t('settings.notifications.loginAlertsDesc', 'Ser avisado ao concluir um novo login em outro dispositivo')}</p>
                     </div>
                     <Switch 
                       checked={preferences.loginAlerts}
@@ -879,9 +882,9 @@ export default function Settings() {
                   <div className="space-y-4 pt-2">
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
-                        <Label className="text-base font-semibold">Notificações Push na Conta (Global)</Label>
+                        <Label className="text-base font-semibold">{t('settings.notifications.accountPush', 'Notificações Push na Conta (Global)')}</Label>
                         <p className="text-sm text-muted-foreground">
-                          Habilita ou suprime o envio de notificações push desta conta para todos os seus dispositivos cadastrados.
+                          {t('settings.notifications.accountPushDesc', 'Habilita ou suprime o envio de notificações push desta conta para todos os seus dispositivos cadastrados.')}
                         </p>
                       </div>
                       <Switch 
@@ -908,7 +911,7 @@ export default function Settings() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
                           <Laptop className="h-5 w-5 text-primary" />
-                          <span className="font-medium text-sm">Status deste Dispositivo & Navegador</span>
+                          <span className="font-medium text-sm">{t('settings.notifications.deviceStatus', 'Status deste Dispositivo & Navegador')}</span>
                         </div>
                         <Button 
                           variant="ghost" 
@@ -923,44 +926,44 @@ export default function Settings() {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         <div className="rounded-md border bg-background/50 p-3 space-y-1">
-                          <span className="text-xs text-muted-foreground font-semibold block uppercase">Permissão do Navegador</span>
+                          <span className="text-xs text-muted-foreground font-semibold block uppercase">{t('settings.notifications.browserPermission', 'Permissão do Navegador')}</span>
                           {browserPermission === 'granted' && (
                             <div className="flex items-center text-emerald-600 font-medium">
                               <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                              Permissão Concedida
+                              {t('settings.notifications.permissionGranted', 'Permissão Concedida')}
                             </div>
                           )}
                           {browserPermission === 'denied' && (
                             <div className="flex items-center text-rose-600 font-medium">
                               <XCircle className="h-4 w-4 mr-1.5" />
-                              Bloqueado pelo Navegador
+                              {t('settings.notifications.permissionBlocked', 'Bloqueado pelo Navegador')}
                             </div>
                           )}
                           {browserPermission === 'default' && (
                             <div className="flex items-center text-amber-600 font-medium">
                               <Info className="h-4 w-4 mr-1.5" />
-                              Pendente (solicitado ao ativar)
+                              {t('settings.notifications.permissionPending', 'Pendente (solicitado ao ativar)')}
                             </div>
                           )}
                           {browserPermission === 'unsupported' && (
                             <div className="flex items-center text-zinc-500 font-medium">
                               <AlertTriangle className="h-4 w-4 mr-1.5" />
-                              Push Não Suportado
+                              {t('settings.notifications.pushUnsupported', 'Push Não Suportado')}
                             </div>
                           )}
                         </div>
 
                         <div className="rounded-md border bg-background/50 p-3 space-y-1">
-                          <span className="text-xs text-muted-foreground font-semibold block uppercase">Inscrição deste Dispositivo</span>
+                          <span className="text-xs text-muted-foreground font-semibold block uppercase">{t('settings.notifications.deviceSubscription', 'Inscrição deste Dispositivo')}</span>
                           {isDeviceSubscribed ? (
                             <div className="flex items-center text-emerald-600 font-medium">
                               <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                              Inscrito e Ativo
+                              {t('settings.notifications.subscribedActive', 'Inscrito e Ativo')}
                             </div>
                           ) : (
                             <div className="flex items-center text-muted-foreground">
                               <BellOff className="h-4 w-4 mr-1.5" />
-                              Não Inscrito Neste Dispositivo
+                              {t('settings.notifications.notSubscribed', 'Não Inscrito Neste Dispositivo')}
                             </div>
                           )}
                         </div>
@@ -970,7 +973,7 @@ export default function Settings() {
                         <div className="text-xs text-rose-600 bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-md flex items-start space-x-2">
                           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                           <span>
-                            As notificações foram bloqueadas no seu navegador. Para ativá-las, acesse as permissões do site nas configurações do navegador e altere para <strong>Permitir</strong>.
+                            {t('settings.notifications.blockedDesc', 'As notificações foram bloqueadas no seu navegador. Para ativá-las, acesse as permissões do site nas configurações do navegador e altere para Permitir.')}
                           </span>
                         </div>
                       )}
@@ -985,44 +988,44 @@ export default function Settings() {
                       )}
 
                       <div className="flex flex-wrap gap-2 pt-1">
-                        {!isDeviceSubscribed ? (
-                          <Button
-                            size="sm"
-                            disabled={pushLoading || browserPermission === 'unsupported' || browserPermission === 'denied'}
-                            onClick={handleEnableDevicePush}
-                          >
-                            <Bell className="h-4 w-4 mr-2" />
-                            {pushLoading ? 'Ativando...' : 'Ativar Notificações neste Dispositivo'}
-                          </Button>
-                        ) : (
-                          <>
+                          {!isDeviceSubscribed ? (
                             <Button
-                              variant="outline"
                               size="sm"
-                              disabled={pushLoading}
-                              onClick={handleDisableDevicePush}
+                              disabled={pushLoading || browserPermission === 'unsupported' || browserPermission === 'denied'}
+                              onClick={handleEnableDevicePush}
                             >
-                              <BellOff className="h-4 w-4 mr-2" />
-                              {pushLoading ? 'Desativando...' : 'Desativar neste Dispositivo'}
+                              <Bell className="h-4 w-4 mr-2" />
+                              {pushLoading ? 'Ativando...' : t('settings.notifications.enableDevice', 'Ativar Notificações neste Dispositivo')}
                             </Button>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              disabled={pushLoading}
-                              onClick={handleSendTestPush}
-                            >
-                              <Send className="h-4 w-4 mr-2" />
-                              {pushLoading ? 'Disparando...' : 'Enviar Push de Teste'}
-                            </Button>
-                          </>
-                        )}
+                          ) : (
+                            <>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={pushLoading}
+                                onClick={handleDisableDevicePush}
+                              >
+                                <BellOff className="h-4 w-4 mr-2" />
+                                {pushLoading ? 'Desativando...' : t('settings.notifications.disableDevice', 'Desativar neste Dispositivo')}
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                disabled={pushLoading}
+                                onClick={handleSendTestPush}
+                              >
+                                <Send className="h-4 w-4 mr-2" />
+                                {pushLoading ? 'Disparando...' : t('settings.notifications.sendTest', 'Enviar Push de Teste')}
+                              </Button>
+                            </>
+                          )}
                       </div>
                     </div>
 
                     {/* Dispositivos cadastrados */}
                     {deviceSubscriptions.length > 0 && (
                       <div className="space-y-2 pt-1">
-                        <Label className="text-xs text-muted-foreground uppercase font-semibold">Dispositivos Vinculados à Sua Conta ({deviceSubscriptions.length})</Label>
+                        <Label className="text-xs text-muted-foreground uppercase font-semibold">{t('settings.notifications.linkedDevices', 'Dispositivos Vinculados à Sua Conta ({{count}})', { count: deviceSubscriptions.length })}</Label>
                         <div className="space-y-1.5">
                           {deviceSubscriptions.map(sub => (
                             <div key={sub.id} className="flex items-center justify-between text-xs p-2 rounded-md border bg-background">
@@ -1030,9 +1033,9 @@ export default function Settings() {
                                 <Smartphone className="h-4 w-4 text-muted-foreground" />
                                 <span className="font-medium">{sub.deviceInfo}</span>
                               </div>
-                              <span className="text-muted-foreground">
-                                Conectado em {new Date(sub.createdAt).toLocaleDateString('pt-BR')}
-                              </span>
+                                  <span className="text-muted-foreground">
+                                    {t('settings.notifications.connectedAt', 'Conectado em {{date}}', { date: new Date(sub.createdAt).toLocaleDateString('pt-BR') })}
+                                  </span>
                             </div>
                           ))}
                         </div>
@@ -1041,16 +1044,16 @@ export default function Settings() {
 
                     {/* Informações técnicas e compatibilidade */}
                     <div className="text-xs text-muted-foreground bg-muted/20 p-3 rounded-md space-y-1 border">
-                      <p><strong>• HTTPS e Suporte:</strong> Notificações Web Push via Push API exigem HTTPS no ambiente publicado (ou localhost em desenvolvimento). Compatível com Chrome, Edge, Firefox e Safari 16+.</p>
-                      <p><strong>• Execução em Segundo Plano:</strong> Em navegadores compatíveis, os avisos chegam mesmo com a aba fechada, desde que o sistema operacional e o navegador permitam processos em segundo plano sem restrição severa de bateria.</p>
-                      <p><strong>• Segurança e Privacidade:</strong> O Service Worker não armazena tokens JWT nem faz cache de dados confidenciais do usuário. Cliques abrem exclusivamente rotas internas autorizadas.</p>
+                      <p><strong>• {t('settings.notifications.tech.https', 'HTTPS e Suporte:')}</strong> {t('settings.notifications.tech.httpsDesc', 'Notificações Web Push via Push API exigem HTTPS no ambiente publicado (ou localhost em desenvolvimento). Compatível com Chrome, Edge, Firefox e Safari 16+.')}</p>
+                      <p><strong>• {t('settings.notifications.tech.background', 'Execução em Segundo Plano:')}</strong> {t('settings.notifications.tech.backgroundDesc', 'Em navegadores compatíveis, os avisos chegam mesmo com a aba fechada, desde que o sistema operacional e o navegador permitam processos em segundo plano sem restrição severa de bateria.')}</p>
+                      <p><strong>• {t('settings.notifications.tech.security', 'Segurança e Privacidade:')}</strong> {t('settings.notifications.tech.securityDesc', 'O Service Worker não armazena tokens JWT nem faz cache de dados confidenciais do usuário. Cliques abrem exclusivamente rotas internas autorizadas.')}</p>
                     </div>
                   </div>
                   <Separator />
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Novidades e Comunicação</Label>
-                      <p className="text-sm text-muted-foreground">Desejo receber comunicados não essenciais e melhorias da plataforma</p>
+                      <Label>{t('settings.preferences.marketing', 'Novidades e Comunicação')}</Label>
+                      <p className="text-sm text-muted-foreground">{t('settings.preferences.marketingDesc', 'Desejo receber comunicados não essenciais e melhorias da plataforma')}</p>
                     </div>
                     <Switch 
                       checked={preferences.marketingConsent}
@@ -1073,26 +1076,31 @@ export default function Settings() {
 
           <TabsContent value="preferences" className="space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle>Preferências do Sistema</CardTitle>
-                <CardDescription>Personalize a aparência e o idioma da interface</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Tema */}
-                <div className="space-y-3">
-                  <Label className="text-sm font-medium">Tema da Interface</Label>
-                  <p className="text-sm text-muted-foreground">Escolha entre tema claro, escuro ou automático do sistema</p>
-                  <ThemeSelector />
-                </div>
-                <Separator />
-                {/* Idioma (ainda desabilitado) */}
-                <div className="space-y-2 opacity-60 pointer-events-none">
-                  <Label>Idioma</Label>
-                  <select className="w-full mt-1 px-3 py-2 border border-input rounded-md bg-background text-foreground" disabled>
-                    <option value="pt-BR">Português (Brasil)</option>
-                  </select>
-                  <p className="text-xs text-muted-foreground">Outros idiomas serão adicionados em breve.</p>
-                </div>
+                <CardHeader>
+                  <CardTitle>{t('settings.preferences.title', 'Preferências do Sistema')}</CardTitle>
+                  <CardDescription>{t('settings.preferences.desc', 'Personalize a aparência e o idioma da interface')}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Tema */}
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium">{t('settings.preferences.theme', 'Tema da Interface')}</Label>
+                    <p className="text-sm text-muted-foreground">{t('settings.preferences.themeDesc', 'Escolha entre tema claro, escuro ou automático do sistema')}</p>
+                    <ThemeSelector />
+                  </div>
+                  <Separator />
+                  {/* Idioma */}
+                  <div className="space-y-2">
+                    <Label>{t('settings.preferences.language', 'Idioma')}</Label>
+                    <select
+                      value={i18n.resolvedLanguage || i18n.language?.split('-')[0] || 'pt'}
+                      onChange={(e) => i18n.changeLanguage(e.target.value)}
+                      className="w-full mt-1 px-3 py-2 border border-input rounded-md bg-background text-foreground"
+                    >
+                      <option value="pt">{t('languages.pt')}</option>
+                      <option value="en">{t('languages.en')}</option>
+                      <option value="es">{t('languages.es')}</option>
+                    </select>
+                  </div>
               </CardContent>
             </Card>
           </TabsContent>

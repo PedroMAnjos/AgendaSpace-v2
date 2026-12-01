@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,7 @@ type ModalMode = 'DETAILS' | 'BOOKING' | null;
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function UserSpaces() {
+  const { t } = useTranslation();
   const [spaces, setSpaces] = useState<ApiSpace[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -138,7 +140,7 @@ export default function UserSpaces() {
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Carregando espaços...</p>
+            <p className="text-muted-foreground">{t('spaces.loadingSpaces')}</p>
           </div>
         </div>
       </AppLayout>
@@ -150,8 +152,8 @@ export default function UserSpaces() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Explorar Espaços</h1>
-          <p className="text-muted-foreground mt-1">Encontre o espaço perfeito para suas necessidades</p>
+          <h1 className="text-3xl font-bold text-foreground">{t('spaces.title', 'Espaços Disponíveis')}</h1>
+          <p className="text-muted-foreground mt-1">{t('spaces.subtitle', 'Explore e reserve salas de reunião, auditórios e coworking.')}</p>
         </div>
 
         {/* Search and Filters */}
@@ -164,7 +166,7 @@ export default function UserSpaces() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="spaces-search"
-                      placeholder="Buscar espaços..."
+                      placeholder={t('common.search', 'Buscar') + "..."}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="pl-10"
@@ -178,14 +180,14 @@ export default function UserSpaces() {
                   aria-expanded={showFilters}
                 >
                   <Filter className="mr-2 h-4 w-4" />
-                  Filtros
+                  {t('common.filter', 'Filtros')}
                 </Button>
               </div>
 
               {showFilters && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg bg-muted/20">
                   <div>
-                    <label htmlFor="capacity-slider" className="text-sm font-medium mb-2 block">Capacidade</label>
+                    <label htmlFor="capacity-slider" className="text-sm font-medium mb-2 block">{t('spaces.capacity', 'Capacidade')}</label>
                     <div className="px-2">
                       <Slider
                         id="capacity-slider"
@@ -197,14 +199,14 @@ export default function UserSpaces() {
                         className="mb-2"
                       />
                       <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>{capacityRange[0]} pessoas</span>
-                        <span>{capacityRange[1]}{capacityRange[1] === maxCapacity ? '+' : ''} pessoas</span>
+                        <span>{capacityRange[0]} {t('common.people', 'pessoas')}</span>
+                        <span>{capacityRange[1]}{capacityRange[1] === maxCapacity ? '+' : ''} {t('common.people', 'pessoas')}</span>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="price-slider" className="text-sm font-medium mb-2 block">Preço por hora</label>
+                    <label htmlFor="price-slider" className="text-sm font-medium mb-2 block">{t('spaces.pricePerHour', 'Preço por hora')}</label>
                     <div className="px-2">
                       <Slider
                         id="price-slider"
@@ -223,13 +225,13 @@ export default function UserSpaces() {
                   </div>
 
                   <div>
-                    <label htmlFor="resource-filter" className="text-sm font-medium mb-2 block">Recursos</label>
+                    <label htmlFor="resource-filter" className="text-sm font-medium mb-2 block">{t('spaces.resources', 'Recursos')}</label>
                     <Select value={resourceFilter} onValueChange={setResourceFilter}>
                       <SelectTrigger id="resource-filter">
-                        <SelectValue placeholder="Selecionar recurso" />
+                        <SelectValue placeholder={t('spaces.resources', 'Recursos')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Todos os recursos</SelectItem>
+                        <SelectItem value="all">{t('spaces.allResources', 'Todos os recursos')}</SelectItem>
                         {availableResources.map((r) => (
                           <SelectItem key={r} value={r}>{r}</SelectItem>
                         ))}
@@ -245,7 +247,7 @@ export default function UserSpaces() {
         {/* Results Count */}
         <div className="flex items-center justify-between">
           <p className="text-muted-foreground">
-            {filteredSpaces.length} espaço{filteredSpaces.length !== 1 ? 's' : ''} encontrado{filteredSpaces.length !== 1 ? 's' : ''}
+            {filteredSpaces.length === 1 ? t('spaces.spaceFoundSingular') : t('spaces.spacesFound', { count: filteredSpaces.length })}
           </p>
         </div>
 
@@ -266,9 +268,9 @@ export default function UserSpaces() {
           <Card>
             <CardContent className="text-center py-12">
               <MapPin className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium mb-2">Nenhum espaço encontrado</h3>
+              <h3 className="text-lg font-medium mb-2">{t('spaces.noResults')}</h3>
               <p className="text-muted-foreground mb-4">
-                Tente alterar os filtros de busca para encontrar outros espaços.
+                {t('spaces.tryDifferentFilters')}
               </p>
               <Button
                 variant="outline"
@@ -279,7 +281,7 @@ export default function UserSpaces() {
                   setResourceFilter('all');
                 }}
               >
-                Limpar Filtros
+                {t('spaces.clearFilters')}
               </Button>
             </CardContent>
           </Card>

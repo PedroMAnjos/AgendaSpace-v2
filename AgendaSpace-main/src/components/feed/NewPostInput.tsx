@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ImagePlus, Camera as CameraIcon, X, Loader2, Check } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,6 +21,7 @@ function initials(name: string) {
 }
 
 export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [content, setContent] = useState('');
@@ -81,7 +83,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
 
   const handleStartDesktopCamera = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraError('Câmera não suportada neste navegador.');
+      setCameraError(t('feed.cameraNotSupported'));
       return;
     }
     setCameraError('');
@@ -92,7 +94,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
         videoRef.current.srcObject = stream;
       }
     } catch (e) {
-      setCameraError('Permissão negada ou câmera ocupada.');
+      setCameraError(t('feed.cameraError'));
     }
   };
 
@@ -157,16 +159,16 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
     return (
       <div className="rounded-md border border-border/60 bg-card px-4 py-6 text-center">
         <p className="text-sm font-medium text-foreground mb-1">
-          Nenhum espaço disponível
+          {t('feed.noSpacesAvailable')}
         </p>
         <p className="text-xs text-muted-foreground mb-4">
-          Você precisa ter ou gerenciar um espaço ativo para publicar no feed.
+          {t('feed.noSpacesAvailableDesc')}
         </p>
         <Link 
           to="/my-spaces" 
           className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
-          Ir para Meus Espaços
+          {t('feed.goToMySpaces')}
         </Link>
       </div>
     );
@@ -195,14 +197,14 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
             'transition-colors duration-150 hover:text-muted-foreground',
           )}
         >
-          {expanded ? '' : 'Compartilhe um espaço incrível…'}
+          {expanded ? '' : t('feed.sharePlaceholder')}
         </button>
 
         {!expanded && (
           <button
             onClick={() => { setExpanded(true); fileInputRef.current?.click(); }}
             className="text-muted-foreground/50 hover:text-muted-foreground transition-colors duration-150"
-            aria-label="Adicionar imagem"
+            aria-label={t('feed.uploadImage')}
           >
             <ImagePlus className="h-4 w-4" strokeWidth={1.5} />
           </button>
@@ -222,7 +224,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
               <button
                 onClick={handleRemoveImage}
                 className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors duration-150"
-                aria-label="Remover imagem"
+                aria-label={t('feed.removeImage')}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -232,14 +234,14 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
               {cameraError ? (
                 <div className="text-center text-sm text-red-400 py-6">
                   {cameraError}
-                  <button onClick={stopCamera} className="mt-2 block mx-auto text-xs underline text-white">Fechar</button>
+                  <button onClick={stopCamera} className="mt-2 block mx-auto text-xs underline text-white">{t('common.close')}</button>
                 </div>
               ) : (
                 <>
                   <video ref={videoRef} autoPlay playsInline className="w-full max-h-72 object-cover bg-black" />
                   <div className="mt-4 flex gap-4">
-                    <button onClick={stopCamera} className="px-3 py-1.5 text-xs text-white bg-white/20 rounded hover:bg-white/30">Cancelar</button>
-                    <button onClick={handleCaptureDesktop} className="px-4 py-1.5 text-xs text-black font-semibold bg-white rounded-full hover:bg-gray-200">Capturar</button>
+                    <button onClick={stopCamera} className="px-3 py-1.5 text-xs text-white bg-white/20 rounded hover:bg-white/30">{t('common.cancel')}</button>
+                    <button onClick={handleCaptureDesktop} className="px-4 py-1.5 text-xs text-black font-semibold bg-white rounded-full hover:bg-gray-200">{t('feed.capture')}</button>
                   </div>
                 </>
               )}
@@ -255,7 +257,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
                 )}
               >
                 <ImagePlus className="h-5 w-5" strokeWidth={1.5} />
-                <span className="text-xs">Enviar imagem</span>
+                <span className="text-xs">{t('feed.uploadImage')}</span>
               </button>
               <button
                 onClick={() => isMobile ? cameraInputRef.current?.click() : handleStartDesktopCamera()}
@@ -266,7 +268,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
                 )}
               >
                 <CameraIcon className="h-5 w-5" strokeWidth={1.5} />
-                <span className="text-xs">Usar câmera</span>
+                <span className="text-xs">{t('feed.useCamera')}</span>
               </button>
             </div>
           )}
@@ -291,7 +293,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Escreva algo sobre este espaço…"
+            placeholder={t('feed.writePlaceholder')}
             rows={2}
             className={cn(
               'w-full resize-none bg-transparent text-sm text-foreground',
@@ -307,7 +309,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
                 <button className="flex items-center gap-2 max-w-[200px] text-xs font-medium text-muted-foreground hover:text-foreground">
                   {spaceId ? (() => {
                     const selected = spaceOptions.find(s => s.id === spaceId) || spaces.find(s => s.id === spaceId);
-                    if (!selected) return 'Selecionar espaço...';
+                    if (!selected) return t('feed.selectSpace');
                     return (
                       <>
                         <SpaceImage
@@ -320,14 +322,14 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
                         <span className="truncate">{selected.name}</span>
                       </>
                     );
-                  })() : 'Selecionar espaço...'}
+                  })() : t('feed.selectSpace')}
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-[280px] p-0" align="start">
                 <Command shouldFilter={false}>
-                  <CommandInput placeholder="Buscar espaço..." value={searchQuery} onValueChange={setSearchQuery} />
+                  <CommandInput placeholder={t('feed.searchSpace')} value={searchQuery} onValueChange={setSearchQuery} />
                   <CommandList>
-                    <CommandEmpty>{isSearching ? 'Buscando...' : 'Nenhum espaço encontrado.'}</CommandEmpty>
+                    <CommandEmpty>{isSearching ? t('feed.searching') : t('feed.noSpacesFound')}</CommandEmpty>
                     <CommandGroup>
                       {spaceOptions.map(s => (
                         <CommandItem key={s.id} value={s.id} onSelect={() => { setSpaceId(s.id); setOpenSpace(false); }}>
@@ -355,7 +357,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
                 onClick={() => { setExpanded(false); setContent(''); handleRemoveImage(); }}
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
               >
-                Cancelar
+                {t('common.cancel')}
               </button>
               <button
                 onClick={handleSubmit}
@@ -370,7 +372,7 @@ export function NewPostInput({ spaces, onSubmit }: NewPostInputProps) {
                 {loading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  'Publicar'
+                  t('feed.publish')
                 )}
               </button>
             </div>

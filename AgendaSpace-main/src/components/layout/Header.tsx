@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
   Building2,
@@ -26,6 +27,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { LanguageSelector } from './LanguageSelector';
 
 interface NavItem {
   label: string;
@@ -85,6 +87,7 @@ function NavPill({ items }: { items: NavItem[] }) {
 function ProfileMenu() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const displayName = user?.fullName || 'Usuário';
   const displayEmail = user?.email || '';
@@ -140,14 +143,14 @@ function ProfileMenu() {
           onClick={() => navigate('/settings')}
         >
           <User className="h-3.5 w-3.5 text-muted-foreground" />
-          Perfil
+          {t('nav.profile', 'Perfil')}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="gap-2 text-sm cursor-pointer"
           onClick={() => navigate('/settings')}
         >
           <Settings className="h-3.5 w-3.5 text-muted-foreground" />
-          Configurações
+          {t('nav.settings', 'Configurações')}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
@@ -157,7 +160,7 @@ function ProfileMenu() {
           onClick={signOut}
         >
           <LogOut className="h-3.5 w-3.5" />
-          Sair
+          {t('nav.logout', 'Sair')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -168,6 +171,7 @@ function ProfileMenu() {
 function MobileNav({ items }: { items: NavItem[] }) {
   const location = useLocation();
   const [open, setOpen] = React.useState(false);
+  const { t } = useTranslation();
 
   return (
     <div className="md:hidden">
@@ -185,6 +189,10 @@ function MobileNav({ items }: { items: NavItem[] }) {
 
       {open && (
         <div className="absolute left-0 right-0 top-12 z-50 border-b border-border bg-background/95 backdrop-blur-md px-4 py-3 flex flex-col gap-1 animate-in-up">
+          <div className="pb-2 mb-1 border-b border-border/50 flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">{t('common.language', 'Idioma')}</span>
+            <LanguageSelector />
+          </div>
           {items.map(({ label, href, icon: Icon }) => {
             const isActive = location.pathname === href;
             return (
@@ -215,23 +223,24 @@ import { NotificationsBell } from '../notifications/NotificationsBell';
 
 export function Header() {
   const { isAdmin } = useAuth();
+  const { t } = useTranslation();
 
   const adminNav: NavItem[] = [
-    { label: 'Dashboard',  href: '/dashboard',       icon: LayoutDashboard },
-    { label: 'Espaços',    href: '/admin/spaces',     icon: Building2 },
-    { label: 'Reservas',   href: '/admin/bookings',   icon: Calendar },
-    { label: 'Relatórios', href: '/admin/reports',    icon: BarChart3 },
-    { label: 'Usuários',   href: '/admin/users',      icon: Users },
-    { label: 'Feed',       href: '/feed',             icon: ImagePlay },
+    { label: t('nav.dashboard', 'Dashboard'),   href: '/dashboard',       icon: LayoutDashboard },
+    { label: t('nav.spacesAdmin', 'Espaços'),    href: '/admin/spaces',     icon: Building2 },
+    { label: t('nav.bookingsAdmin', 'Reservas'),   href: '/admin/bookings',   icon: Calendar },
+    { label: t('nav.reportsAdmin', 'Relatórios'), href: '/admin/reports',    icon: BarChart3 },
+    { label: t('nav.usersAdmin', 'Usuários'),    href: '/admin/users',      icon: Users },
+    { label: t('nav.feed', 'Feed'),             href: '/feed',             icon: ImagePlay },
   ];
 
   const userNav: NavItem[] = [
-    { label: 'Dashboard',          href: '/dashboard',     icon: LayoutDashboard },
-    { label: 'Explorar',           href: '/spaces',        icon: Compass },
-    { label: 'Minhas Reservas',    href: '/my-bookings',   icon: Calendar },
-    { label: 'Meus Espaços',       href: '/my-spaces',     icon: Building2 },
-    { label: 'Reservas Recebidas', href: '/host/bookings', icon: Inbox },
-    { label: 'Feed',               href: '/feed',          icon: ImagePlay },
+    { label: t('nav.dashboard', 'Dashboard'),                 href: '/dashboard',     icon: LayoutDashboard },
+    { label: t('nav.explore', 'Explorar'),                  href: '/spaces',        icon: Compass },
+    { label: t('nav.myBookings', 'Minhas Reservas'),           href: '/my-bookings',   icon: Calendar },
+    { label: t('nav.mySpaces', 'Meus Espaços'),              href: '/my-spaces',     icon: Building2 },
+    { label: t('nav.receivedBookings', 'Reservas Recebidas'), href: '/host/bookings', icon: Inbox },
+    { label: t('nav.feed', 'Feed'),                          href: '/feed',          icon: ImagePlay },
   ];
 
   const navItems = isAdmin ? adminNav : userNav;
@@ -246,7 +255,7 @@ export function Header() {
           {isAdmin ? (
             <span className="hidden sm:inline-flex items-center gap-1 rounded border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
               <Shield className="h-2.5 w-2.5" />
-              Admin
+              {t('nav.adminBadge', 'Admin')}
             </span>
           ) : null}
         </div>
@@ -254,8 +263,9 @@ export function Header() {
         {/* Center — Navigation links (desktop) */}
         <NavPill items={navItems} />
 
-        {/* Right — Profile menu + Mobile hamburger */}
-        <div className="flex items-center gap-2">
+        {/* Right — Language + Notifications + Profile menu + Mobile hamburger */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          <LanguageSelector />
           <NotificationsBell />
           <ProfileMenu />
           <MobileNav items={navItems} />
